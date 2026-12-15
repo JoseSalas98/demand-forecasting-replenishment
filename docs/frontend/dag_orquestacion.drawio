@@ -1,0 +1,187 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17">
+  <diagram id="ddr-monthly-dag" name="DAG Mensual DDR">
+    <mxGraphModel dx="1420" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Trigger -->
+        <mxCell id="trig" value="&lt;b&gt;Disparador Mensual (Ciclo de 28 días)&lt;/b&gt;&lt;br&gt;Nuevos cierres de ventas + precios + calendario · Valida &lt;i&gt;params.toml&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontColor=#1f2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="30" width="500" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Offline Research Note -->
+        <mxCell id="offline" value="&lt;b&gt;Fuera del DAG mensual&lt;br&gt;(Investigación Offline)&lt;/b&gt;&lt;hr size=&quot;1&quot;&gt;• &lt;b&gt;NB 02&lt;/b&gt;: EDA 5 años&lt;br&gt;• &lt;b&gt;NB 03c&lt;/b&gt;: Búsqueda Optuna&lt;br&gt;• &lt;b&gt;NB 03d&lt;/b&gt;: Selección por SKU&lt;br&gt;&lt;br&gt;&lt;i&gt;Sus cortes e hiperparámetros ganadores ya viven fijos en params.toml y meta.json.&lt;/i&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=16;fillColor=#f8fafc;strokeColor=#94a3b8;fontColor=#334155;fontSize=11;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="930" y="130" width="250" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- PASO 1 -->
+        <mxCell id="p1" value="Paso 1 · Preprocesamiento (pipelines/step_01_preprocess.py)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="120" y="130" width="760" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t11" value="&lt;b&gt;1.1 Validación de entrada&lt;/b&gt;&lt;br&gt;Integridad referencial de las 3 tablas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p1">
+          <mxGeometry x="25" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t12" value="&lt;b&gt;1.2 Enmascaramiento pre-lanzamiento&lt;/b&gt;&lt;br&gt;Ceros previos al primer precio → NaN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p1">
+          <mxGeometry x="272" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t13" value="&lt;b&gt;1.3 Segmentación ABC × XYZ&lt;/b&gt;&lt;br&gt;Filtro de historia → &lt;b&gt;517 SKUs clase A&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p1">
+          <mxGeometry x="520" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e11_12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p1" source="t11" target="t12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12_13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p1" source="t12" target="t13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- PASO 2 -->
+        <mxCell id="p2" value="Paso 2 · Feature Engineering (pipelines/step_02_features.py)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="120" y="305" width="760" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="t21" value="&lt;b&gt;2.1 Quiebres tienda por tienda&lt;/b&gt;&lt;br&gt;Umbral estadístico de rachas e imputación" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p2">
+          <mxGeometry x="25" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t22" value="&lt;b&gt;2.2 Bloques de 28 días&lt;/b&gt;&lt;br&gt;Suma 10 tiendas + limpieza + ratio" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p2">
+          <mxGeometry x="272" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t23" value="&lt;b&gt;2.3 Creación de 33 variables&lt;/b&gt;&lt;br&gt;Rezagos (1,2,3,13), ventanas (3,6,13), calendario" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p2">
+          <mxGeometry x="520" y="45" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t24" value="&lt;b&gt;2.4 Escalas históricas&lt;/b&gt;&lt;br&gt;Denominador RMSSE y pesos de gasto" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p2">
+          <mxGeometry x="520" y="125" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e21_22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p2" source="t21" target="t22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22_23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p2" source="t22" target="t23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22_24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p2" source="t22" target="t24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- PASO 3 -->
+        <mxCell id="p3" value="Paso 3 · Inferencia y Reentrenamiento (pipelines/step_03_model.py)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="120" y="555" width="760" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="t31" value="&lt;b&gt;3.1 Reentrenamiento mensual&lt;/b&gt;&lt;br&gt;CatBoost global con historia hasta t−1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p3">
+          <mxGeometry x="25" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t32" value="&lt;b&gt;3.2 Inferencia a 28 días&lt;/b&gt;&lt;br&gt;Predicción ratio_hat → units_hat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p3">
+          <mxGeometry x="272" y="50" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t33" value="&lt;b&gt;3.3 Detección de anomalías (Tukey)&lt;/b&gt;&lt;br&gt;Marca &lt;b&gt;22 productos atípicos&lt;/b&gt; (review=True)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p3">
+          <mxGeometry x="520" y="45" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t34" value="&lt;b&gt;3.4 Valorización financiera&lt;/b&gt;&lt;br&gt;Curvas nivel de servicio vs. exceso US$" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p3">
+          <mxGeometry x="520" y="125" width="215" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e31_32" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p3" source="t31" target="t32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32_33" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p3" source="t32" target="t33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e32_34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p3" source="t32" target="t34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- PASO 4 -->
+        <mxCell id="p4" value="Paso 4 · Publicación Atómica (pipelines/step_04_publish.py)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="120" y="805" width="760" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t41" value="&lt;b&gt;4.1 Quality Gate&lt;/b&gt;&lt;br&gt;Valida shapes, 0 nulos en 517 SKUs y métricas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p4">
+          <mxGeometry x="85" y="50" width="265" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t42" value="&lt;b&gt;4.2 Serialización .parquet + SHA-256&lt;/b&gt;&lt;br&gt;Escritura atómica y firma de &lt;i&gt;manifest.json&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="p4">
+          <mxGeometry x="415" y="50" width="265" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e41_42" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="p4" source="t41" target="t42">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Consumers -->
+        <mxCell id="cons" value="&lt;b&gt;Consumidores en Solo Lectura&lt;/b&gt;&lt;br&gt;API Backend FastAPI (&lt;i&gt;app/&lt;/i&gt;) → React Control Tower (&lt;i&gt;frontend/&lt;/i&gt;)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f172a;strokeColor=#38bdf8;strokeWidth=2;fontColor=#f8fafc;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="980" width="520" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Inter-step DAG edges -->
+        <mxCell id="e_trig_t11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="trig" target="t11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="500" y="110" />
+              <mxPoint x="252" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t13_t21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="t13" target="t21">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="747" y="282" />
+              <mxPoint x="252" y="282" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t23_t31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="t23" target="t31">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="425" />
+              <mxPoint x="620" y="532" />
+              <mxPoint x="252" y="532" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t24_t33" value="escalas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontSize=10;fontColor=#475569;" edge="1" parent="1" source="t24" target="t33">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="905" y="460" />
+              <mxPoint x="905" y="630" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t24_t34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;dashed=1;strokeColor=#64748b;strokeWidth=1.5;" edge="1" parent="1" source="t24" target="t34">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="905" y="460" />
+              <mxPoint x="905" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t33_t41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.35;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="t33" target="t41">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="675" />
+              <mxPoint x="620" y="782" />
+              <mxPoint x="298" y="782" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t34_t41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.65;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="t34" target="t41">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="747" y="788" />
+              <mxPoint x="377" y="788" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_t42_cons" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#1e293b;strokeWidth=2;" edge="1" parent="1" source="t42" target="cons">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="667" y="956" />
+              <mxPoint x="500" y="956" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

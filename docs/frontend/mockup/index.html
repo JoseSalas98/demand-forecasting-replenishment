@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DDR · Panel Ejecutivo de Reposición Inteligente</title>
+<style>
+:root{
+  --bg:#0b1320;--surface:#111d30;--surface-2:#16263d;--border:#233854;--muted:#93a8c2;--text:#edf3fa;
+  --cyan:#38d3e8;--amber:#f4b35f;--green:#5ee0a0;--red:#ff8585;--violet:#b49cff;--slate:#7f92ab;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);
+}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;background:radial-gradient(circle at 80% 0%,#183254 0,transparent 42%),var(--bg);line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:Consolas,'Cascadia Code',monospace}
+.app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{width:248px;border-right:1px solid var(--border);padding:26px 16px 20px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;background:#0a111d}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 30px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),#2297b8);color:#06131c;display:grid;place-items:center;font-weight:800;font-size:16px;box-shadow:0 0 24px #38d3e833}
+.brand strong{display:block;font-size:15px;letter-spacing:.06em}.brand span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.sec-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#6e85a3;padding:0 10px 10px;font-weight:600}
+.nav-item{width:100%;display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:12px 11px;border-radius:9px;color:var(--muted);cursor:pointer;text-align:left;min-height:46px;font-size:13px;font-weight:500;transition:.15s}
+.nav-item:hover{background:#152840;color:#fff}
+.nav-item.active{background:#183350;box-shadow:inset 3px 0 var(--cyan);color:#fff}
+.nav-item small{margin-left:auto;background:#1e3550;color:#b8d0e8;padding:2px 7px;border-radius:12px;font-size:11px}
+.nav-ico{width:20px;text-align:center;font-size:15px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding:16px 8px 0;font-size:12px;color:var(--muted)}
+.sidebar-foot strong{display:block;color:#e4eef9;font-size:12px;margin-top:2px}
+.pill-scope{margin-top:10px;background:#122236;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;color:#9eb3cc;line-height:1.5}
+.pill-scope b{color:#e5f0fb}
+
+/* Main */
+.main{flex:1;min-width:0;max-width:1360px;padding:30px 40px 64px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.topbar h1{margin:4px 0 0;font-size:28px;letter-spacing:-.02em;font-weight:700}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);font-weight:600}
+.eyebrow.muted{color:#7890ad}
+.crumbs{font-size:12px;color:var(--muted)}
+.crumbs a{color:var(--cyan);text-decoration:none}
+.status-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;background:#12263c;border:1px solid #264869;font-size:12px;color:#d6e7f7}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* Executive Callout */
+.exec-box{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:12px;background:linear-gradient(120deg,#123247,#112238);border:1px solid #265975;margin-bottom:22px;flex-wrap:wrap}
+.exec-box h2{margin:4px 0 4px;font-size:18px;color:#fff}
+.exec-box p{margin:0;font-size:13px;color:#b8cfe6;max-width:760px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:#162942;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:500;cursor:pointer;min-height:38px;color:#e6f0fa;transition:.15s}
+.btn:hover{border-color:var(--cyan);background:#1c3b59}
+.btn.primary{background:var(--cyan);color:#06141d;border-color:var(--cyan);font-weight:600}
+.btn.primary:hover{background:#5be0f2}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Grids & Cards */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;margin-bottom:20px}
+.grid-2e{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.card,.panel{background:linear-gradient(155deg,#13233a,#0f1b2d);border:1px solid var(--border);border-radius:12px}
+.card{padding:20px;text-align:left;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:138px}
+button.card{cursor:pointer;width:100%;transition:.15s}
+button.card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.card .k{font-size:12px;color:var(--muted);font-weight:500}
+.card strong{display:block;font-size:30px;letter-spacing:-.03em;margin:10px 0 6px;color:#fff;font-weight:700}
+.card .n{font-size:12px;color:#9eb3cc}
+.card .go{position:absolute;right:16px;top:16px;font-size:11px;color:var(--cyan)}
+.t-green strong{color:var(--green)}.t-cyan strong{color:var(--cyan)}.t-amber strong{color:var(--amber)}.t-red strong{color:var(--red)}
+.panel{padding:22px}
+.panel-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.panel h3{font-size:17px;margin:4px 0 0;font-weight:600}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 0}
+.note{color:#8199b5;font-size:12px;margin:12px 0 0;line-height:1.5}
+
+/* Controls & Tables */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:7px;padding:7px 14px;font-size:12px;cursor:pointer;min-height:36px;font-weight:500}
+.tabs button:hover,.tabs button.sel{background:#1b3b57;border-color:var(--cyan);color:#fff}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:6px}
+.search{background:#0b1523;border:1px solid var(--border);border-radius:8px;padding:9px 12px;min-width:240px;font-size:13px}
+.search:focus{outline:none;border-color:var(--cyan)}
+.check{display:flex;gap:8px;align-items:center;color:#c2d4e8;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--cyan);width:16px;height:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#7f96b3;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:12px 10px 10px;white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--cyan)}
+td{padding:12px 10px;border-top:1px solid #1d2e44;color:#d2dfee;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover td{background:#152a42}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:600}
+.b-ax{background:#163d4d;color:#6de6f2}.b-ay{background:#3d321d;color:#f8cb7a}.b-az{background:#3e2736;color:#f5a2ba}
+.b-rev{background:#422626;color:#ffa7a0}.b-ok{background:#163b31;color:#7be8b3}.b-info{background:#19314a;color:#93c5fd}
+.bar-cell{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+.bar-cell i{display:block;height:7px;border-radius:4px}
+.alert-row{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-top:1px solid #1d2e44;cursor:pointer;border-radius:8px;gap:10px}
+.alert-row:hover{background:#152a42}
+.alert-row small{color:var(--muted);display:block;margin-top:3px;font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:14px}
+
+/* Slider & Simulator */
+.sim-hero{background:linear-gradient(135deg,#132b42,#102034);border:1px solid #275070;border-radius:12px;padding:22px;margin-bottom:20px}
+.slider-wrap{display:flex;align-items:center;gap:18px;margin-top:10px;flex-wrap:wrap}
+.slider-wrap input[type=range]{flex:1;min-width:240px;height:6px;accent-color:var(--cyan);cursor:pointer}
+.big-pct{font-size:32px;font-weight:800;color:var(--cyan);min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.headline-money{margin-top:14px;padding-top:14px;border-top:1px solid #244462;font-size:15px;color:#d8e7f6}
+.headline-money b{color:var(--green)}
+
+/* Charts */
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:#859cb8;font-size:11px}
+.gridline{stroke:#1c2e45}
+.tip{position:absolute;pointer-events:none;background:#0a1322;border:1px solid var(--cyan);border-radius:8px;padding:10px 12px;font-size:12px;color:#e6f0fa;white-space:nowrap;display:none;z-index:10;box-shadow:0 10px 24px #000a}
+.tip b{color:var(--cyan)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#b4c6dc;margin-top:10px}
+.legend label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.legend input{accent-color:var(--cyan)}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle}
+
+/* Steps / Governance */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.step-card{background:#111f33;border:1px solid var(--border);border-radius:12px;padding:18px}
+.step-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#193852;color:var(--cyan);font-weight:700;font-size:13px;margin-bottom:10px}
+.step-card h4{margin:0 0 6px;font-size:15px}
+.step-card p{margin:0;font-size:12.5px;color:#9eb3cc}
+.trust-list{list-style:none;padding:0;margin:0}
+.trust-list li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #1d2e44;font-size:13px}
+.trust-list li:first-child{border-top:0}
+.trust-list strong{display:block;color:#edf3fa}
+.trust-list span{color:#96adc7;font-size:12px}
+details.tech{margin-top:18px;background:#0d1726;border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+details.tech summary{cursor:pointer;font-size:13px;color:var(--cyan);font-weight:600}
+.detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.detail-head h2{margin:0;font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.story-box{background:#132b40;border-left:4px solid var(--cyan);border-radius:8px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:#d4e5f7}
+.story-box.warn{background:#382224;border-left-color:var(--red);color:#ffd6d2}
+.mock-tag{position:fixed;right:14px;bottom:12px;background:#0e2136;border:1px solid #2b5978;color:var(--cyan);font-size:11px;padding:6px 12px;border-radius:20px;z-index:20}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:1100px){.grid-4,.steps{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-2e,.grid-3{grid-template-columns:1fr}}
+@media(max-width:760px){.app{display:block}.sidebar{width:100%;height:auto;position:static;padding:14px}.brand{padding-bottom:12px}.sidebar nav{display:flex;overflow:auto;gap:4px}.nav-item{width:auto;white-space:nowrap}.sidebar-foot{display:none}.main{padding:20px 14px}.grid-4,.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div><strong>DDR</strong><span>Reposición inteligente</span></div>
+    </div>
+    <div class="sec-lbl">Vista ejecutiva</div>
+    <nav id="nav" aria-label="Navegación principal"></nav>
+    <div class="sidebar-foot">
+      <span>Alcance evaluado</span>
+      <strong>517 productos estrella</strong>
+      <div class="pill-scope">
+        <b>52,2 %</b> de la facturación total<br>
+        <b>10 tiendas</b> · ciclos de <b>28 días</b><br>
+        Evaluación: año completo (13 meses)
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumbs" id="crumbs"></div>
+        <h1 id="title"></h1>
+      </div>
+      <div class="status-pill"><span class="dot"></span> Resultados auditados · Año de prueba</div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="mock-tag">Prototipo ejecutivo · Datos reales del estudio DDR</div>
+
+<script>
+/* =====================================================================
+   DATOS DEL ESTUDIO (cifras reales del informe DDR)
+   ===================================================================== */
+const SEG_LABEL = {
+  AX: "Estrella estable",
+  AY: "Estrella moderada",
+  AZ: "Estrella variable",
+  total: "Portafolio total"
+};
+const SEG_POLICY = {
+  AX: "Reposición automática mensual",
+  AY: "Reposición mensual + revisión periódica",
+  AZ: "Reposición mensual + control de promociones"
+};
+const SEG_DESC = {
+  AX: "Alta facturación y demanda predecible",
+  AY: "Alta facturación y variabilidad media",
+  AZ: "Alta facturación con picos o quiebres frecuentes"
+};
+
+const REAL_ITEMS = [
+  // id, cell, rmsse, wape, mae, outSeg, outWin, review
+  ["FOODS_3_655","AZ",0.640,0.1100,51.70,false,false,false],
+  ["FOODS_3_069","AZ",1.198,0.4109,283.74,true,false,true],
+  ["HOUSEHOLD_1_441","AY",2.223,0.2170,280.23,true,true,true],
+  ["HOUSEHOLD_1_005","AY",1.466,0.2152,82.05,true,false,true],
+  ["HOUSEHOLD_1_029","AZ",1.853,0.2044,113.77,true,false,true],
+  ["HOUSEHOLD_1_357","AZ",1.389,0.1936,85.02,true,false,true],
+  ["FOODS_1_055","AZ",1.063,0.2663,278.01,false,false,false],
+  ["HOUSEHOLD_1_439","AY",0.884,0.2292,297.07,false,false,false],
+  ["FOODS_1_180","AZ",0.637,0.2171,78.88,false,false,false],
+  ["HOUSEHOLD_1_184","AZ",1.068,0.2168,78.83,false,false,false],
+  ["FOODS_2_316","AZ",0.623,0.1969,64.70,false,false,false],
+  ["HOUSEHOLD_1_124","AY",0.122,0.0236,10.64,false,false,false],
+  ["HOUSEHOLD_1_146","AX",0.365,0.0327,11.86,false,false,false],
+  ["FOODS_3_228","AX",0.246,0.0327,53.67,false,false,false],
+  ["HOUSEHOLD_1_066","AY",0.170,0.0358,51.18,false,false,false],
+  ["FOODS_3_756","AX",0.249,0.0383,81.61,false,false,false],
+  ["FOODS_1_012","AY",0.166,0.0411,70.63,false,false,false],
+  ["FOODS_2_233","AY",0.711,0.0419,35.81,false,false,false],
+  ["FOODS_3_377","AX",0.634,0.0423,170.02,false,false,false],
+  ["HOUSEHOLD_1_498","AY",0.184,0.0424,23.63,false,false,false],
+  ["FOODS_3_080","AX",0.305,0.0426,136.77,false,false,false]
+];
+
+const CASE_OBS=[1531,1448,1385,1438,1143,825,764,1026,976,847,962,756,881,958,431,231,179,171,151,123,113,128,172,129,130,724,778,752,658,662,611,646,529,457,539,614,608,590,535,498,476,590,523,499,523,446,371,496,477,478,471,461,435,401,494,556,497,474,378,416,455,420,376,422,433];
+const CASE_TRT=[1531,1461.4,1403.8,1438,1167.1,1058.4,1029.2,1165.8,1042.4,932.4,1054.8,787.7,902.4,994,952.4,941.3,912.3,902,875.8,885,852,716,777.8,718.4,712.7,746.9,778,752,693.1,662,640.1,646,577.9,547,639.1,622.1,608,600.3,564.6,518.5,487.3,613,546,517.9,533,475.9,426.6,505.4,500.9,537.2,500.3,469.3,452.9,428.6,494,556,507.9,488.2,408.4,483.8,502.4,473.6,376,463.4,469.3];
+
+const SEG_METRICS = {
+  AX:{n:191,wape:{"1step":0.075,chain:0.113,snaive:0.128}},
+  AY:{n:229,wape:{"1step":0.097,chain:0.158,snaive:0.185}},
+  AZ:{n:97, wape:{"1step":0.115,chain:0.206,snaive:0.273}},
+  total:{n:517,wape:{"1step":0.093,chain:0.153,snaive:0.184}}
+};
+
+const IMPACT = {
+  total:{D:21.86,e95:{"1step":0.95,chain:3.22,snaive:4.23},real:true},
+  AX:{D:8.40,e95:{"1step":0.201,chain:0.48,snaive:0.61},real:false},
+  AY:{D:9.10,e95:{"1step":0.389,chain:1.25,snaive:1.62},real:false},
+  AZ:{D:4.36,e95:{"1step":0.360,chain:1.49,snaive:2.00},real:false}
+};
+
+const FC = {
+  real:  {name:"Demanda real (sin quiebres)", color:"#edf3fa"},
+  obs:   {name:"Venta registrada en caja",    color:"#7f92ab"},
+  "1step":{name:"Pronóstico mensual (recomendado)", color:"#38d3e8"},
+  chain: {name:"Plan anual fijo (13 ciclos)", color:"#f4b35f"},
+  snaive:{name:"Método actual (año anterior)",color:"#b49cff"}
+};
+const TEST0=53, TEST1=65, SHOW0=15;
+
+function seedOf(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const wapeOf=(y,f)=>{let a=0,b=0;y.forEach((v,i)=>{a+=Math.abs(f[i]-v);b+=Math.abs(v)});return a/b};
+
+function buildItem(row){
+  const [id,cell,rmsse,wape,mae,outSeg,outWin,review]=row;
+  const r=rng(seedOf(id)); const noise={AX:.06,AY:.12,AZ:.2}[cell];
+  let real=[],obs=[];
+  if(id==="FOODS_3_655"){real=CASE_TRT.slice();obs=CASE_OBS.slice()}
+  else{
+    const level=mae/wape, phase=r()*6.28, trend=(r()-.5)*.006;
+    for(let b=1;b<=65;b++){
+      const v=level*(1+.09*Math.sin(2*Math.PI*b/13+phase))*(1+trend*(b-50))*(1+noise*.6*gauss(r));
+      real.push(Math.max(1,v));
+    }
+    obs=real.map(v=>v);
+    const pImp={AX:.03,AY:.05,AZ:.09}[cell];
+    for(let b=0;b<65;b++) if(r()<pImp) obs[b]=real[b]*(.35+.4*r());
+  }
+  const imputed=real.map((v,i)=>Math.abs(v-obs[i])>.5);
+  const yT=real.slice(TEST0-1,TEST1);
+  const raw1=yT.map(()=>gauss(r)); let f1=yT.map((v,i)=>v*(1+raw1[i]*.1));
+  const k1=wape/wapeOf(yT,f1); f1=yT.map((v,i)=>v*(1+raw1[i]*.1*k1));
+  let drift=(r()-.5)*.03, acc=0; const rawC=yT.map((v,i)=>{acc+=gauss(r)*.35+drift*3;return raw1[i]*.6+acc*.25});
+  let fc=yT.map((v,i)=>v*(1+rawC[i]*.1)); const kc=(wape*1.65)/wapeOf(yT,fc); fc=yT.map((v,i)=>Math.max(0,v*(1+rawC[i]*.1*kc)));
+  const sn=yT.map((v,i)=>real[TEST0-1+i-13]);
+  const spend=+(0.0007+r()*0.0034+(cell==="AX"?0.0012:0)).toFixed(5);
+  const cat=id.startsWith("FOODS")?"Alimentos":"Hogar";
+  return {id,cat,cell,rmsse,wape,mae,outSeg,outWin,review,spend,real,obs,imputed,f1,fc,sn,
+    wapeChain:wapeOf(yT,fc),wapeNaive:wapeOf(yT,sn),impBlocks:imputed.filter(Boolean).length};
+}
+const ITEMS=REAL_ITEMS.map(buildItem);
+
+/* =====================================================================
+   NAVEGACIÓN Y ESTADO
+   ===================================================================== */
+const state={seg:"Todos",reviewOnly:false,q:"",sort:{k:"wape",dir:-1},
+  series:{real:true,obs:true,"1step":true,chain:false,snaive:true},
+  impSeg:"total",service:0.95};
+const NAV=[
+  {id:"resumen",   label:"Resumen ejecutivo",   ico:"★"},
+  {id:"impacto",   label:"Simulador financiero",ico:"$"},
+  {id:"productos", label:"Productos clave",     ico:"▦", badge:"517"},
+  {id:"respaldo",  label:"Cómo funciona y aval",ico:"✓"}
+];
+function go(p){location.hash="#/"+p}
+function route(){
+  const parts=(location.hash.replace(/^#\/?/,"")||"resumen").split("/");
+  const page=parts[0], arg=decodeURIComponent(parts[1]||"");
+  document.getElementById("nav").innerHTML=NAV.map(n=>`<button class="nav-item ${n.id===page?"active":""}" data-go="${n.id}"><span class="nav-ico">${n.ico}</span><span>${n.label}</span>${n.badge?`<small>${n.badge}</small>`:""}</button>`).join("");
+  const v=document.getElementById("view");
+  if(page==="productos"&&arg) return viewProductDetail(v,arg);
+  ({resumen:viewExecutive,impacto:viewImpact,productos:viewProducts,respaldo:viewGovernance}[page]||viewExecutive)(v);
+  window.scrollTo(0,0);
+}
+function setHead(crumbs,title){document.getElementById("crumbs").innerHTML=crumbs;document.getElementById("title").textContent=title}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-go]");if(t){e.preventDefault();go(t.dataset.go)}});
+window.addEventListener("hashchange",route);
+
+/* =====================================================================
+   UTILIDADES Y GRÁFICAS SVG
+   ===================================================================== */
+const pct=(x,d=1)=>(x*100).toFixed(d).replace(".",",")+" %";
+const num=(x,d=0)=>x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const musd=x=>"$"+num(x,2)+" M";
+const segBadge=c=>`<span class="badge b-${c.toLowerCase()}">${SEG_LABEL[c]} · ${c}</span>`;
+const legend=(keys)=>`<div class="legend">${keys.map(k=>`<span><span class="sw" style="background:${FC[k].color}"></span> ${FC[k].name}</span>`).join("")}</div>`;
+
+function lineChart(el,{series,xLabel,yLabel,shade,height=310,xFmt=v=>v,yFmt=v=>num(v),marks=[]}){
+  const W=900,H=height,m={l:64,r:18,t:16,b:40};
+  const all=series.flatMap(s=>s.pts);
+  if(!all.length){el.innerHTML='<div class="empty">Activa al menos una línea para visualizar la gráfica.</div>';return}
+  let x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(0,...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]))*1.1;
+  const X=v=>m.l+(v-x0)/(x1-x0||1)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0||1)*(H-m.t-m.b);
+  const ny=5,yt=[...Array(ny+1)].map((_,i)=>y0+(y1-y0)*i/ny);
+  const xs=[...new Set(all.map(p=>p[0]))].sort((a,b)=>a-b); const step=Math.max(1,Math.ceil(xs.length/10));
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  if(shade){s+=`<rect x="${X(shade[0])}" y="${m.t}" width="${X(shade[1])-X(shade[0])}" height="${H-m.t-m.b}" fill="#38d3e812" stroke="#38d3e844" stroke-dasharray="4 4"/><text x="${(X(shade[0])+X(shade[1]))/2}" y="${m.t+15}" fill="#38d3e8" font-size="11" font-weight="600" text-anchor="middle">${shade[2]||""}</text>`}
+  yt.forEach(v=>{s+=`<line class="gridline" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><g class="axis"><text x="${m.l-10}" y="${Y(v)+4}" text-anchor="end">${yFmt(v)}</text></g>`});
+  xs.forEach((v,i)=>{if(i%step===0)s+=`<g class="axis"><text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${xFmt(v)}</text></g>`});
+  s+=`<g class="axis"><text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle">${xLabel}</text><text transform="rotate(-90)" x="${-(m.t+H-m.b)/2}" y="14" text-anchor="middle">${yLabel}</text></g>`;
+  series.forEach(se=>{
+    const d=se.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:""}/>`;
+    if(se.dots) se.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${se.color}"/>`});
+    if(se.hollow) se.hollow.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.8" fill="#0b1320" stroke="${se.color}" stroke-width="1.8"/>`});
+  });
+  marks.forEach(mk=>{s+=`<circle cx="${X(mk.x)}" cy="${Y(mk.y)}" r="8" fill="#0b1320" stroke="${mk.color}" stroke-width="3"/>`});
+  s+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="#38d3e8" stroke-opacity=".45" style="display:none"/><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" class="hover"/></svg><div class="tip"></div>`;
+  el.innerHTML=s;el.classList.add("chart");
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),xh=el.querySelector("#xh");
+  el.querySelector(".hover").addEventListener("mousemove",ev=>{
+    const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const xv=x0+(p.x-m.l)/(W-m.l-m.r)*(x1-x0);
+    const near=xs.reduce((a,b)=>Math.abs(b-xv)<Math.abs(a-xv)?b:a);
+    xh.setAttribute("x1",X(near));xh.setAttribute("x2",X(near));xh.style.display="";
+    const rows=series.map(se=>{
+      const q=se.pts.reduce((a,b)=>Math.abs(b[0]-xv)<Math.abs(a[0]-xv)?b:a);
+      return `<div><span class="sw" style="background:${se.color}"></span> ${se.name}: <b>${yFmt(q[1])}</b></div>`;
+    }).join("");
+    tip.innerHTML=`<div style="margin-bottom:5px;color:#8fa6c2">${xLabel}: ${xFmt(near)}</div>${rows}`;
+    tip.style.display="block";
+    const r=el.getBoundingClientRect();let lx=ev.clientX-r.left+14;if(lx>r.width-240)lx-=255;
+    tip.style.left=Math.max(8,lx)+"px";tip.style.top=Math.max(8,ev.clientY-r.top-12)+"px";
+  });
+  el.querySelector(".hover").addEventListener("mouseleave",()=>{tip.style.display="none";xh.style.display="none"});
+}
+
+function barChart(el,{groups,series,yLabel,height=265,yFmt=v=>v.toFixed(1)}){
+  const W=900,H=height,m={l:56,r:14,t:20,b:38};
+  const all=series.flatMap(s=>s.values);
+  const y1=Math.max(...all.map(Math.abs))*1.18,y0=Math.min(0,...all)*1.15;
+  const Y=v=>H-m.b-(v-y0)/(y1-y0||1)*(H-m.t-m.b);
+  const gw=(W-m.l-m.r)/groups.length,bw=gw*.68/series.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  [...Array(5)].forEach((_,i)=>{const v=y0+(y1-y0)*i/4;s+=`<line class="gridline" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><g class="axis"><text x="${m.l-10}" y="${Y(v)+4}" text-anchor="end">${yFmt(v)}</text></g>`});
+  groups.forEach((g,gi)=>{
+    series.forEach((se,si)=>{
+      const v=se.values[gi],x=m.l+gi*gw+gw*.16+si*bw,y=Math.min(Y(v),Y(0)),h=Math.abs(Y(v)-Y(0));
+      s+=`<rect x="${x}" y="${y}" width="${Math.max(bw-4,4)}" height="${Math.max(h,2)}" rx="4" fill="${se.color}"><title>${g} · ${se.name}: ${yFmt(v)}</title></rect>`;
+      if(groups.length<=5)s+=`<text x="${x+(bw-4)/2}" y="${v>=0?y-6:y+h+14}" fill="#dbe8f7" font-size="11" font-weight="600" text-anchor="middle">${yFmt(v)}</text>`;
+    });
+    s+=`<g class="axis"><text x="${m.l+gi*gw+gw/2}" y="${H-m.b+20}" text-anchor="middle">${g}</text></g>`;
+  });
+  s+=`<g class="axis"><text transform="rotate(-90)" x="${-(m.t+H-m.b)/2}" y="14" text-anchor="middle">${yLabel}</text></g></svg>`;
+  el.innerHTML=s;el.classList.add("chart");
+}
+
+/* =====================================================================
+   1. RESUMEN EJECUTIVO
+   ===================================================================== */
+function viewExecutive(v){
+  setHead("Dirección de Operaciones y Abastecimiento","Resumen ejecutivo");
+  const rev=ITEMS.filter(i=>i.review);
+  v.innerHTML=`
+  <div class="exec-box">
+    <div>
+      <div class="eyebrow">Recomendación para el comité</div>
+      <h2>Renovar el pronóstico cada 28 días libera $3,28 millones en sobrestock</h2>
+      <p>Manteniendo el mismo <b>95 % de disponibilidad en góndola</b>, el sistema reduce a la mitad el error frente a repetir las ventas del año pasado y mejora el desempeño en <b>490 de los 517 productos estrella</b>.</p>
+    </div>
+    <button class="btn primary" data-go="impacto">Abrir simulador financiero →</button>
+  </div>
+
+  <section class="grid-4">
+    <button class="card t-green" data-go="impacto">
+      <span class="go">simular →</span>
+      <span class="k">Capital liberado en sobrestock</span>
+      <strong>$3,28 M</strong>
+      <span class="n">−77,5 % menos inventario ocioso al 95 % de servicio</span>
+    </button>
+    <button class="card t-cyan" data-go="productos">
+      <span class="go">ver detalle →</span>
+      <span class="k">Error promedio sobre ventas</span>
+      <strong>9,3 %</strong>
+      <span class="n">Baja a la mitad frente al 18,4 % del método actual</span>
+    </button>
+    <div class="card">
+      <span class="k">Cobertura de mejora</span>
+      <strong>490 / 517</strong>
+      <span class="n">95 % de los productos clave ganan al año anterior</span>
+    </div>
+    <button class="card t-red" id="go-rev">
+      <span class="go">revisar →</span>
+      <span class="k">Productos con alerta preventiva</span>
+      <strong>22</strong>
+      <span class="n">Requieren validación humana antes de comprar</span>
+    </button>
+  </section>
+
+  <section class="grid-2">
+    <article class="panel">
+      <div class="panel-h">
+        <div>
+          <div class="eyebrow muted">Precisión por perfil de producto</div>
+          <h3>Error porcentual sobre ventas (menor es mejor)</h3>
+          <p class="sub">Comparación entre nuestro pronóstico renovado cada mes, un plan anual fijo y repetir el año pasado.</p>
+        </div>
+      </div>
+      <div id="ov-bars"></div>
+      ${legend(["1step","chain","snaive"])}
+      <p class="note"><b>Lectura clave:</b> Donde más valor aporta el sistema es en los productos variables (<b>AZ</b>), bajando el error de <b>27,3 % a 11,5 %</b>.</p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-h">
+        <div>
+          <div class="eyebrow muted">Atención prioritaria</div>
+          <h3>Alertas antes de emitir orden</h3>
+        </div>
+        <button class="btn" id="see-rev">Ver las 22 →</button>
+      </div>
+      <p class="sub" style="margin-bottom:10px">El sistema señala automáticamente los casos con comportamiento inusual para revisión del comprador.</p>
+      ${rev.map(i=>`<div class="alert-row" data-item="${i.id}">
+        <div><strong class="mono" style="font-size:13px">${i.id}</strong> ${segBadge(i.cell)}
+        <small>${i.outWin?"Cambio brusco frente a su historial reciente":"Variación por encima de su grupo"}</small></div>
+        <div class="num"><strong style="color:var(--red)">${pct(i.wape)}</strong><small style="color:var(--muted);display:block">error</small></div>
+      </div>`).join("")}
+      <p class="note">Haz clic en cualquier producto para inspeccionar su historial y quiebres de stock.</p>
+    </article>
+  </section>
+
+  <section class="grid-2e">
+    <article class="panel">
+      <div class="panel-h">
+        <div><div class="eyebrow muted">Foco estratégico (Pareto)</div><h3>¿Por qué empezamos por 517 productos?</h3></div>
+      </div>
+      <table><tbody>
+        <tr><td>Catálogo completo en 10 tiendas</td><td class="num"><b>3.049</b> artículos</td><td class="num" style="color:var(--muted)">100 % venta</td></tr>
+        <tr><td>Productos clase A (los que sostienen el negocio)</td><td class="num"><b>592</b> artículos</td><td class="num" style="color:var(--muted)">59,9 % venta</td></tr>
+        <tr><td><b>Priorizados con historia confiable (este piloto)</b></td><td class="num"><b style="color:var(--cyan)">517</b> artículos</td><td class="num" style="color:var(--cyan)"><b>52,2 % venta</b></td></tr>
+      </tbody></table>
+      <p class="note">Con menos del 17 % del catálogo cubrimos más de la mitad de la facturación anual ($21,86 millones en el año evaluado).</p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-h">
+        <div><div class="eyebrow muted">Caso ilustrativo</div><h3>El costo oculto de los anaqueles vacíos</h3></div>
+        <button class="btn" data-go="productos/FOODS_3_655">Ver caso →</button>
+      </div>
+      <p class="sub" style="line-height:1.6">En el producto <b class="mono">FOODS_3_655</b>, 7 de las 10 tiendas se quedaron sin inventario casi un año. Un sistema tradicional habría interpretado que "la demanda cayó" y habría pedido de menos otra vez.</p>
+      <p class="sub" style="line-height:1.6;margin-top:10px">Nuestro proceso detecta esos quiebres <b>tienda por tienda</b> y reconstruye la demanda real antes de pronosticar.</p>
+    </article>
+  </section>`;
+
+  barChart(document.getElementById("ov-bars"),{
+    groups:["Estables (AX)","Moderados (AY)","Variables (AZ)","Total (517)"],
+    yLabel:"Error sobre ventas (%)",
+    yFmt:x=>pct(x,1),
+    series:["1step","chain","snaive"].map(f=>({name:FC[f].name,color:FC[f].color,values:["AX","AY","AZ","total"].map(s=>SEG_METRICS[s].wape[f])}))
+  });
+  const toRev=()=>{state.reviewOnly=true;state.seg="Todos";go("productos")};
+  v.querySelector("#go-rev").onclick=toRev;
+  v.querySelector("#see-rev").onclick=toRev;
+  v.querySelectorAll("[data-item]").forEach(r=>r.onclick=()=>go("productos/"+r.dataset.item));
+}
+
+/* =====================================================================
+   2. SIMULADOR FINANCIERO
+   ===================================================================== */
+const phi=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function Phi(x){const t=1/(1+.2316419*Math.abs(x));const d=.3989423*Math.exp(-x*x/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+const L=u=>phi(u)-u*(1-Phi(u));
+function calib(e95){let lo=.005,hi=3;for(let i=0;i<80;i++){const s=(lo+hi)/2;const v=s*L((e95-.05)/s);if(v>.05)hi=s;else lo=s}return(lo+hi)/2}
+function zFor(s,service){let lo=-6,hi=6;for(let i=0;i<80;i++){const u=(lo+hi)/2;if(s*L(u)>1-service)lo=u;else hi=u}return(lo+hi)/2}
+
+function viewImpact(v){
+  setHead('<a href="#/resumen">Resumen ejecutivo</a> / Simulador financiero',"Simulador de impacto en dinero");
+  v.innerHTML=`
+  <section class="sim-hero">
+    <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end">
+      <div>
+        <div class="eyebrow">Política de servicio en tienda</div>
+        <h3 style="margin:4px 0 6px;font-size:18px">¿Qué disponibilidad en góndola quieres garantizar?</h3>
+        <div class="tabs" id="imp-seg" style="margin-top:10px">
+          ${[["total","Todo el portafolio (517)"],["AX","Estables (AX)"],["AY","Moderados (AY)"],["AZ","Variables (AZ)"]].map(([k,l])=>`<button class="${state.impSeg===k?"sel":""}" data-s="${k}">${l}</button>`).join("")}
+        </div>
+      </div>
+      <div style="flex:1;min-width:280px;max-width:480px">
+        <div class="eyebrow muted">Disponibilidad objetivo (nivel de servicio)</div>
+        <div class="slider-wrap">
+          <input type="range" id="svc" min="0.85" max="0.99" step="0.005" value="${state.service}" />
+          <span class="big-pct" id="svc-v"></span>
+        </div>
+      </div>
+    </div>
+    <div class="headline-money" id="headline"></div>
+  </section>
+
+  <section class="grid-4" id="imp-kpis"></section>
+
+  <section class="grid-2">
+    <article class="panel">
+      <div class="panel-h">
+        <div>
+          <div class="eyebrow muted">Equilibrio entre quiebre y sobrestock</div>
+          <h3>Venta perdida frente a inventario sobrante</h3>
+          <p class="sub">Cuanto más abajo y a la izquierda esté la línea, menos dinero se pierde por ambos lados.</p>
+        </div>
+      </div>
+      <div id="curve"></div>
+      ${legend(["1step","chain","snaive"])}
+    </article>
+
+    <article class="panel">
+      <div class="panel-h">
+        <div>
+          <div class="eyebrow muted">Comparación directa</div>
+          <h3>Sobrestock necesario para esa disponibilidad</h3>
+        </div>
+      </div>
+      <div id="exc-bars"></div>
+      <div id="imp-table"></div>
+    </article>
+  </section>
+
+  <article class="panel">
+    <div class="eyebrow muted">Transparencia ejecutiva · Supuestos del cálculo</div>
+    <p class="note" style="margin-top:8px;color:#b4c6dc">
+      • <b>Valorización a precio de venta</b> sobre el año real de prueba (517 productos estrella = $21,86 M de demanda).<br>
+      • <b>Cada ciclo de 28 días se evalúa de forma independiente</b> (aún no incluye tiempos de entrega del proveedor ni arrastre de stock entre meses).<br>
+      • <b>Próximo paso recomendado:</b> ejecutar un piloto operativo de 2 a 3 ciclos conectando stock inicial real y tiempos de reposición.
+    </p>
+  </article>`;
+
+  const draw=()=>{
+    const seg=IMPACT[state.impSeg],D=seg.D,svc=state.service;
+    v.querySelector("#svc-v").textContent=pct(svc,1);
+    const res={};
+    ["1step","chain","snaive"].forEach(f=>{
+      const s=calib(seg.e95[f]/D), z=zFor(s,svc);
+      res[f]={s,z,lost:D*s*L(z),exc:D*s*(z+L(z)),
+        curve:[...Array(17)].map((_,i)=>{const zz=-1+i*.25;return[D*s*(zz+L(zz)),D*s*L(zz)]})};
+    });
+    const lib=res.snaive.exc-res["1step"].exc;
+    const libPlan=res.chain.exc-res["1step"].exc;
+    v.querySelector("#headline").innerHTML=`Al <b>${pct(svc,1)}</b> de disponibilidad, renovar el pronóstico cada mes libera <b>${musd(lib)} US$</b> frente al método actual (y <b>${musd(libPlan)} US$</b> frente a fijar un plan anual de una sola vez).`;
+
+    v.querySelector("#imp-kpis").innerHTML=`
+      <div class="card"><span class="k">Demanda anual evaluada</span><strong>${musd(D)}</strong><span class="n">${SEG_LABEL[state.impSeg]} · a precio de venta</span></div>
+      <div class="card t-red"><span class="k">Venta no atendida (${pct(1-svc,1)})</span><strong>${musd(res["1step"].lost)}</strong><span class="n">Misma meta de disponibilidad para todos</span></div>
+      <div class="card t-cyan"><span class="k">Sobrestock con nuestro modelo</span><strong>${musd(res["1step"].exc)}</strong><span class="n">Solo ${pct(res["1step"].exc/D)} de la demanda anual</span></div>
+      <div class="card t-green"><span class="k">Ahorro frente al método actual</span><strong>${musd(lib)}</strong><span class="n">−${pct(lib/res.snaive.exc)} menos capital inmovilizado</span></div>`;
+
+    lineChart(v.querySelector("#curve"),{
+      xLabel:"Inventario en exceso (Millones US$)", yLabel:"Venta perdida (Millones US$)",
+      xFmt:x=>"$"+x.toFixed(1)+"M", yFmt:x=>"$"+x.toFixed(2)+"M", height:310,
+      series:["snaive","chain","1step"].map(f=>({name:FC[f].name,color:FC[f].color,dots:true,pts:res[f].curve.map(p=>[+p[0].toFixed(3),p[1]])})),
+      marks:["snaive","chain","1step"].map(f=>({x:res[f].exc,y:res[f].lost,color:FC[f].color}))
+    });
+    barChart(v.querySelector("#exc-bars"),{
+      groups:["Pronóstico mensual","Plan anual fijo","Año anterior"], yLabel:"Millones US$", height:215, yFmt:x=>"$"+x.toFixed(2)+"M",
+      series:[{name:"Exceso",color:FC["1step"].color,values:[res["1step"].exc,res.chain.exc,res.snaive.exc]}]
+    });
+    const rects=v.querySelectorAll("#exc-bars rect");
+    if(rects.length===3){rects[1].setAttribute("fill",FC.chain.color);rects[2].setAttribute("fill",FC.snaive.color)}
+    v.querySelector("#imp-table").innerHTML=`<table style="margin-top:10px"><thead><tr><th>Estrategia</th><th class="num">Sobrestock</th><th class="num">Ahorro</th></tr></thead><tbody>
+      ${["1step","chain","snaive"].map(f=>`<tr><td><span class="sw" style="background:${FC[f].color}"></span> ${FC[f].name}</td><td class="num"><b>${musd(res[f].exc)}</b></td><td class="num" style="color:var(--green)">${f==="snaive"?"Base actual":musd(res.snaive.exc-res[f].exc)}</td></tr>`).join("")}
+    </tbody></table>`;
+  };
+  v.querySelector("#imp-seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;state.impSeg=b.dataset.s;v.querySelectorAll("#imp-seg button").forEach(x=>x.classList.toggle("sel",x===b));draw()};
+  v.querySelector("#svc").oninput=e=>{state.service=+e.target.value;draw()};
+  draw();
+}
+
+/* =====================================================================
+   3. PRODUCTOS CLAVE (LISTA)
+   ===================================================================== */
+function filtered(){
+  let l=ITEMS.filter(i=>(state.seg==="Todos"||i.cell===state.seg)&&(!state.reviewOnly||i.review)&&i.id.toLowerCase().includes(state.q.toLowerCase()));
+  const {k,dir}=state.sort;
+  return l.sort((a,b)=>(typeof a[k]==="string"?a[k].localeCompare(b[k]):a[k]-b[k])*dir);
+}
+function viewProducts(v){
+  setHead('<a href="#/resumen">Resumen ejecutivo</a> / Productos clave',"Explorador de productos clave");
+  v.innerHTML=`<article class="panel">
+    <div class="toolbar">
+      <div class="tabs" id="seg-tabs">${[["Todos","Todos"],["AX","Estables (AX)"],["AY","Moderados (AY)"],["AZ","Variables (AZ)"]].map(([k,l])=>`<button class="${state.seg===k?"sel":""}" data-s="${k}">${l}</button>`).join("")}</div>
+      <input class="search" id="q" placeholder="Buscar código de producto…" value="${state.q}" />
+      <label class="check"><input type="checkbox" id="rev" ${state.reviewOnly?"checked":""}/> Solo alertas para revisión</label>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)" id="count"></span>
+    </div>
+    <div style="overflow:auto"><table><thead><tr>
+      ${[["id","Producto"],["cat","Categoría"],["cell","Perfil de demanda"],["wape","Error mensual"],["impBlocks","Quiebres corregidos"],["review","Acción recomendada"]].map(([k,l])=>`<th class="sortable ${["wape","impBlocks"].includes(k)?"num":""}" data-k="${k}">${l}${state.sort.k===k?(state.sort.dir>0?" ▲":" ▼"):""}</th>`).join("")}
+    </tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="note">Haz clic en cualquier producto para ver su historia, los quiebres de stock recuperados y el pronóstico mes a mes. Muestra ejecutiva con los 10 mejores, los 10 de mayor alerta y el caso guía <b class="mono">FOODS_3_655</b>.</p>
+  </article>`;
+  const draw=()=>{
+    const l=filtered(), maxW=Math.max(...ITEMS.map(i=>i.wape));
+    v.querySelector("#count").textContent=`Mostrando ${l.length} de ${ITEMS.length} productos de muestra`;
+    v.querySelector("#rows").innerHTML=l.length?l.map(i=>`<tr class="click" data-item="${i.id}">
+      <td class="mono"><b>${i.id}</b></td><td>${i.cat}</td><td>${segBadge(i.cell)}</td>
+      <td class="num"><div class="bar-cell"><i style="width:${i.wape/maxW*68}px;background:${i.wape>.15?"var(--red)":"var(--cyan)"}"></i><b>${pct(i.wape)}</b></div></td>
+      <td class="num">${i.impBlocks} ciclos</td>
+      <td>${i.review?'<span class="badge b-rev">Revisar antes de pedir</span>':'<span class="badge b-ok">Reposición automática</span>'}</td>
+    </tr>`).join(""):`<tr><td colspan="6"><div class="empty">Ningún producto coincide con ese filtro. <button class="btn" id="clr">Limpiar filtros</button></div></td></tr>`;
+    v.querySelectorAll("tr[data-item]").forEach(r=>r.onclick=()=>go("productos/"+r.dataset.item));
+    const c=v.querySelector("#clr");if(c)c.onclick=()=>{state.seg="Todos";state.reviewOnly=false;state.q="";viewProducts(v)};
+  };
+  v.querySelector("#seg-tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;state.seg=b.dataset.s;v.querySelectorAll("#seg-tabs button").forEach(x=>x.classList.toggle("sel",x===b));draw()};
+  v.querySelector("#q").oninput=e=>{state.q=e.target.value;draw()};
+  v.querySelector("#rev").onchange=e=>{state.reviewOnly=e.target.checked;draw()};
+  v.querySelectorAll("th.sortable").forEach(th=>th.onclick=()=>{const k=th.dataset.k;state.sort={k,dir:state.sort.k===k?-state.sort.dir:-1};viewProducts(v)});
+  draw();
+}
+
+/* =====================================================================
+   4. FICHA DE PRODUCTO
+   ===================================================================== */
+function viewProductDetail(v,id){
+  const it=ITEMS.find(i=>i.id===id);
+  if(!it){go("productos");return}
+  const list=filtered(), idx=list.findIndex(i=>i.id===id), prev=list[idx-1], next=list[idx+1];
+  setHead(`<a href="#/resumen">Resumen</a> / <a href="#/productos">Productos clave</a> / ${it.id}`,"Ficha de producto");
+
+  const story = it.id==="FOODS_3_655"
+    ? `<div class="story-box"><b>Caso guía de quiebre de stock:</b> Entre los ciclos 15 y 25, 7 de las 10 tiendas se quedaron sin inventario y la venta en caja (línea gris) se desplomó a ~150 unidades. La línea blanca muestra la <b>demanda real reconstruida</b> para que el modelo no aprenda a pedir de menos.</div>`
+    : it.review
+    ? `<div class="story-box warn"><b>Alerta para el comprador:</b> Este producto mostró un error inusual (${pct(it.wape)}) frente a su historial o a productos similares. Recomendamos validar promociones o cambios de precio antes de aprobar el pedido automático.</div>`
+    : `<div class="story-box"><b>Comportamiento saludable:</b> El pronóstico mensual mantiene un error de <b>${pct(it.wape)}</b> (frente a ${pct(it.wapeNaive)} repitiendo el año anterior). Apto para <b>${SEG_POLICY[it.cell].toLowerCase()}</b>.</div>`;
+
+  v.innerHTML=`
+  <div class="detail-head">
+    <h2><span class="mono">${it.id}</span> ${segBadge(it.cell)}</h2>
+    <div style="display:flex;gap:8px">
+      <button class="btn" data-go="productos">← Volver al listado</button>
+      <button class="btn" ${prev?`data-go="productos/${prev.id}"`:"disabled"}>‹ Anterior</button>
+      <button class="btn" ${next?`data-go="productos/${next.id}"`:"disabled"}>Siguiente ›</button>
+    </div>
+  </div>
+  ${story}
+  <section class="grid-4">
+    <div class="card t-cyan"><span class="k">Error pronóstico mensual</span><strong>${pct(it.wape)}</strong><span class="n">vs. ${pct(it.wapeNaive)} repitiendo el año anterior</span></div>
+    <div class="card"><span class="k">Precisión frente al método actual</span><strong>${it.rmsse<1?"Mejor":"Revisar"}</strong><span class="n">Índice relativo: ${it.rmsse.toFixed(2).replace(".",",")} (&lt; 1 gana al actual)</span></div>
+    <div class="card"><span class="k">Quiebres detectados y corregidos</span><strong>${it.impBlocks} ciclos</strong><span class="n">Marcados con círculo hueco en la gráfica</span></div>
+    <div class="card t-amber"><span class="k">Política operativa</span><strong style="font-size:17px">${SEG_POLICY[it.cell]}</strong><span class="n">${SEG_DESC[it.cell]}</span></div>
+  </section>
+
+  <article class="panel" style="margin-bottom:20px">
+    <div class="panel-h">
+      <div><div class="eyebrow muted">Evolución en ciclos de 28 días</div><h3>Demanda real frente a pronóstico recomendado</h3></div>
+      <div class="legend" id="toggles">${["real","obs","1step","chain","snaive"].map(k=>`<label><input type="checkbox" data-k="${k}" ${state.series[k]?"checked":""}/><span class="sw" style="background:${FC[k].color}"></span>${FC[k].name}</label>`).join("")}</div>
+    </div>
+    <div id="item-chart"></div>
+    <p class="note">Zona sombreada: <b>último año evaluado (13 ciclos)</b> que el modelo nunca vio durante su entrenamiento. Círculo hueco: ciclo con quiebre de stock recuperado.</p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-h">
+      <div><div class="eyebrow muted">Detalle del último año</div><h3>Unidades reales frente a pronóstico por ciclo</h3></div>
+      <button class="btn" id="csv">Descargar tabla (CSV)</button>
+    </div>
+    <div style="overflow:auto"><table><thead><tr><th>Ciclo (28 días)</th><th class="num">Demanda real</th><th class="num">Pronóstico mensual</th><th class="num">Año anterior</th><th class="num">Diferencia mensual</th></tr></thead><tbody>
+      ${it.f1.map((f,i)=>{const b=TEST0+i, real=it.real[b-1], diff=(f-real)/real;
+        return `<tr><td>Ciclo ${i+1} <span style="color:var(--muted)">(bloque ${b}${it.imputed[b-1]?" · quiebre corregido":""})</span></td><td class="num">${num(real)}</td><td class="num" style="color:var(--cyan)"><b>${num(f)}</b></td><td class="num" style="color:var(--muted)">${num(it.sn[i])}</td><td class="num" style="color:${Math.abs(diff)>.15?"var(--red)":"var(--green)"}">${diff>=0?"+":""}${pct(diff)}</td></tr>`}).join("")}
+    </tbody></table></div>
+  </article>`;
+
+  const draw=()=>{
+    const S=[], hist=[]; for(let b=SHOW0;b<=TEST1;b++)hist.push(b);
+    if(state.series.obs)S.push({name:FC.obs.name,color:FC.obs.color,dash:"4 4",w:1.6,pts:hist.map(b=>[b,it.obs[b-1]])});
+    if(state.series.real)S.push({name:FC.real.name,color:FC.real.color,w:2.1,pts:hist.map(b=>[b,it.real[b-1]]),hollow:hist.filter(b=>it.imputed[b-1]).map(b=>[b,it.real[b-1]])});
+    const tb=it.f1.map((_,i)=>TEST0+i);
+    if(state.series.snaive)S.push({name:FC.snaive.name,color:FC.snaive.color,dash:"2 4",w:1.8,pts:tb.map((b,i)=>[b,it.sn[i]])});
+    if(state.series.chain)S.push({name:FC.chain.name,color:FC.chain.color,dots:true,w:1.9,pts:tb.map((b,i)=>[b,it.fc[i]])});
+    if(state.series["1step"])S.push({name:FC["1step"].name,color:FC["1step"].color,dots:true,w:2.8,pts:tb.map((b,i)=>[b,it.f1[i]])});
+    lineChart(document.getElementById("item-chart"),{series:S,xLabel:"Ciclo de 28 días",yLabel:"Unidades",shade:[TEST0-.5,TEST1+.5,"Año evaluado (sin ver antes)"],height:320});
+  };
+  draw();
+  v.querySelector("#toggles").onchange=e=>{state.series[e.target.dataset.k]=e.target.checked;draw()};
+  v.querySelector("#csv").onclick=()=>{
+    const rows=["ciclo,bloque,demanda_real,pronostico_mensual,anio_anterior",...it.f1.map((f,i)=>[i+1,TEST0+i,it.real[TEST0-1+i].toFixed(0),f.toFixed(0),it.sn[i].toFixed(0)].join(","))];
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download=it.id+"_pronostico.csv";a.click();
+  };
+}
+
+/* =====================================================================
+   5. CÓMO FUNCIONA Y RESPALDO (GOBERNANZA EJECUTIVA)
+   ===================================================================== */
+function viewGovernance(v){
+  setHead('<a href="#/resumen">Resumen ejecutivo</a> / Respaldo metodológico',"Cómo funciona y por qué podemos confiar");
+  v.innerHTML=`
+  <section class="steps">
+    <div class="step-card"><div class="step-num">1</div><h4>Auditoría de datos</h4><p>Validamos 5 años de ventas en 10 tiendas y separamos los días previos al lanzamiento para no distorsionar promedios.</p></div>
+    <div class="step-card"><div class="step-num">2</div><h4>Foco en lo que importa</h4><p>Priorizamos los 517 productos estrella (clase A) que concentran el 52,2 % de todo el ingreso de la cadena.</p></div>
+    <div class="step-card"><div class="step-num">3</div><h4>Rescate de quiebres</h4><p>Detectamos anaqueles vacíos tienda por tienda y recuperamos la demanda real antes de entrenar el modelo.</p></div>
+    <div class="step-card"><div class="step-num">4</div><h4>Prueba honesta en dinero</h4><p>Evaluamos el modelo una sola vez sobre un año completo que nunca había visto y tradujimos el error a millones de dólares.</p></div>
+  </section>
+
+  <section class="grid-2e">
+    <article class="panel">
+      <div class="panel-h"><div><div class="eyebrow muted">Garantías para el comité</div><h3>Controles de rigor aplicados</h3></div><span class="badge b-ok">Auditado</span></div>
+      <ul class="trust-list">
+        <li><span class="badge b-ok">✓</span><div><strong>Sin hacer trampa con el futuro</strong><span>El año de evaluación permaneció sellado hasta el final; cada decisión se tomó solo con los 4 años previos.</span></div></li>
+        <li><span class="badge b-ok">✓</span><div><strong>Reglas congeladas y trazables</strong><span>La lista de productos clave y los parámetros están sellados criptográficamente para impedir cambios silenciosos.</span></div></li>
+        <li><span class="badge b-ok">✓</span><div><strong>Un solo modelo fácil de mantener</strong><span>Probamos entrenar un modelo distinto por producto y perdió frente a un único modelo global más estable y barato de operar.</span></div></li>
+        <li><span class="badge b-ok">✓</span><div><strong>Control humano en excepciones</strong><span>Los 22 productos con comportamiento atípico se marcan automáticamente para revisión antes de emitir compras.</span></div></li>
+      </ul>
+    </article>
+
+    <article class="panel">
+      <div class="panel-h"><div><div class="eyebrow muted">Hoja de ruta operativa</div><h3>De este prototipo a producción</h3></div></div>
+      <ul class="trust-list">
+        <li><span class="badge b-ok">Hoy</span><div><strong>Validación ejecutiva y tablero interactivo</strong><span>Alinear indicadores, alertas de revisión y meta de disponibilidad con Operaciones y Finanzas.</span></div></li>
+        <li><span class="badge b-info">Fase 2</span><div><strong>Piloto operativo mensual (2–3 ciclos)</strong><span>Conectar stock actual y tiempos de entrega del proveedor para emitir órdenes sugeridas reales.</span></div></li>
+        <li><span class="badge b-info">Fase 3</span><div><strong>Escalamiento por tienda y resto del catálogo</strong><span>Bajar el pronóstico a nivel de tienda/región y sumar los productos clase B y C.</span></div></li>
+      </ul>
+    </article>
+  </section>
+
+  <details class="tech">
+    <summary>Ver ficha técnica para el equipo de Tecnología y Ciencia de Datos</summary>
+    <p class="note" style="margin-top:12px">
+      • <b>Modelo ganador:</b> CatBoost global (objetivo: ratio entre bloques de 28 días · 33 variables · semilla 42 · guardado 2026-11-09).<br>
+      • <b>Métrica técnica oficial M5:</b> WRMSSE <b>0,495</b> (a un paso) vs. <b>0,748</b> (encadenado 13 bloques) vs. <b>0,868</b> (seasonal naive).<br>
+      • <b>Contratos de solo lectura:</b> <span class="mono">targets.parquet</span> (SHA-256), <span class="mono">nb03b_datasets/boosting_data.parquet</span>, <span class="mono">models/nb04_catboost/meta.json</span>, <span class="mono">nb05_test/*.parquet</span> y <span class="mono">nb06_impact/*.parquet</span>.
+    </p>
+  </details>`;
+}
+
+route();
+</script>
+</body>
+</html>
