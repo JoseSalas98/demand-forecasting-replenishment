@@ -1,346 +1,167 @@
 <mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.17" pages="4">
-  <!-- =====================================================================
-       TAB 1: NIVEL 1 - CONTEXTO DEL SISTEMA (C1)
-       ===================================================================== -->
+  <!-- TAB 1: C1 CONTEXTO -->
   <diagram id="c4-level-1-context" name="C1 · Contexto">
     <mxGraphModel dx="1360" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="850" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <mxCell id="title1" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C1] Diagrama de Contexto · DDR Control Tower&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;Actores de negocio, plataforma de visualización/operación y fuentes externas&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="60" y="25" width="680" height="50" as="geometry" />
+        <mxCell id="t1" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C1] Contexto del Sistema · DDR Control Tower&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;Sincronizado con app/, frontend/, MinIO, DuckDB y worker&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="25" width="760" height="50" as="geometry" />
         </mxCell>
-
-        <!-- Actors (C4 Person Blue #08427b) -->
-        <mxCell id="dir" value="&lt;b&gt;Directivo / Comité&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Persona · Operaciones y Finanzas]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Evalúa ahorro ($3,28 M) y define meta de disponibilidad en góndola." style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="100" y="110" width="250" height="120" as="geometry" />
+        <mxCell id="dir" value="&lt;b&gt;Directivo / Comité&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Operaciones y Finanzas]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Evalúa ahorro ($3,28 M), nivel de confianza y disponibilidad." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="100" y="110" width="260" height="120" as="geometry" />
         </mxCell>
-
-        <mxCell id="comp" value="&lt;b&gt;Comprador / Planificador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Persona · Abastecimiento]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Monitorea los 517 SKUs estrella, audita las 22 alertas y descarga pedidos CSV." style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="475" y="110" width="250" height="120" as="geometry" />
+        <mxCell id="comp" value="&lt;b&gt;Comprador / Planificador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Abastecimiento]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Audita 517 SKUs, 22 alertas, exporta CSV y dispara inferencias." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="460" y="110" width="260" height="120" as="geometry" />
         </mxCell>
-
-        <mxCell id="ds" value="&lt;b&gt;Científico / Ing. de Datos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Persona · Analítica / MLOps]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Ejecuta el pipeline DDR (cada 28 días) y publica Parquet + manifest.json." style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="850" y="110" width="250" height="120" as="geometry" />
+        <mxCell id="ds" value="&lt;b&gt;Científico de Datos (José Salas)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Pipeline DDR · src/ y notebooks/]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Define lógica científica, 33 features y modelo CatBoost." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="820" y="110" width="270" height="120" as="geometry" />
         </mxCell>
-
-        <!-- Central System (C4 Primary System #1168bd) -->
-        <mxCell id="sys" value="&lt;b style=&quot;font-size:14px&quot;&gt;DDR Control Tower&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Sistema de Software]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Plataforma web ejecutiva y operativa que valida contratos de artefactos,&lt;br&gt;simula impacto financiero, alerta productos atípicos y aplica rollback automático." style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#1168bd;strokeColor=#0b4884;strokeWidth=2;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="340" y="340" width="440" height="140" as="geometry" />
+        <mxCell id="sys" value="&lt;b style=&quot;font-size:14px&quot;&gt;DDR Control Tower&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Plataforma Dockerizada]&lt;/font&gt;&lt;br&gt;&lt;br&gt;SPA React (Vertical Slices) + Monolito Modular FastAPI +&lt;br&gt;Worker en segundo plano + DuckDB + MinIO (S3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;strokeColor=#0b4884;strokeWidth=2;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="340" width="490" height="140" as="geometry" />
         </mxCell>
-
-        <!-- External Systems (C4 Grey #64748b) -->
-        <mxCell id="art" value="&lt;b&gt;Repositorio de Artefactos DDR&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Almacenamiento Externo · Solo Lectura]&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;data/&lt;/i&gt; (forecasts.parquet, curves.parquet, targets.parquet,&lt;br&gt;manifest.json con SHA-256) y &lt;i&gt;models/nb04_catboost/&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="640" y="600" width="380" height="130" as="geometry" />
+        <mxCell id="minio_ext" value="&lt;b&gt;Almacén de Objetos MinIO / Local&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[S3 Compatible]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Modelos (.cbm + meta.json), Parquet y manifest.json (SHA-256)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="360" y="590" width="430" height="120" as="geometry" />
         </mxCell>
-
-        <mxCell id="erp" value="&lt;b&gt;ERP / Sistema de Compras&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Sistema Externo · Fase 2]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Provee inventario inicial y tiempos de entrega;&lt;br&gt;recibe órdenes de reposición sugeridas." style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#64748b;strokeColor=#475569;dashed=1;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="160" y="600" width="340" height="130" as="geometry" />
-        </mxCell>
-
-        <!-- Edges -->
-        <mxCell id="e_dir_sys" value="Simula servicio y ahorro [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="dir" target="sys">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="225" y="285" />
-              <mxPoint x="460" y="285" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_comp_sys" value="Revisa alertas y exporta CSV [HTTPS]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="comp" target="sys">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_ds_art" value="Publica Parquet + SHA-256" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="ds" target="art">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="975" y="540" />
-              <mxPoint x="890" y="540" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_sys_art" value="Lee y valida contratos en solo lectura [Parquet / JSON]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0f172a;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="sys" target="art">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="660" y="540" />
-              <mxPoint x="760" y="540" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_sys_erp" value="Integra stock y pedidos (Fase 2)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="sys" target="erp">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="450" y="540" />
-              <mxPoint x="330" y="540" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;" edge="1" parent="1" source="dir" target="sys"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="HTTPS / POST /api/jobs/inference" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;" edge="1" parent="1" source="comp" target="sys"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="Publica .cbm + meta.json" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;" edge="1" parent="1" source="ds" target="minio_ext"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="955" y="540" /><mxPoint x="660" y="540" /></Array></mxGeometry></mxCell>
+        <mxCell id="e4" value="Valida SHA-256, lee y publica releases" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0f172a;strokeWidth=2;" edge="1" parent="1" source="sys" target="minio_ext"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
 
-  <!-- =====================================================================
-       TAB 2: NIVEL 2 - CONTENEDORES (C2)
-       ===================================================================== -->
-  <diagram id="c4-level-2-containers" name="C2 · Contenedores">
+  <!-- TAB 2: C2 CONTENEDORES DOCKER -->
+  <diagram id="c4-level-2-containers" name="C2 · Contenedores Docker">
     <mxGraphModel dx="1420" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="920" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <mxCell id="title2" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C2] Diagrama de Contenedores · DDR Control Tower&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;Procesos desplegables, almacén analítico y volúmenes de artefactos&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="60" y="20" width="760" height="50" as="geometry" />
+        <mxCell id="t2" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C2] Contenedores Docker · docker-compose.yml&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;frontend (Nginx/React), api (FastAPI), worker (2do plano), DuckDB embebido y MinIO&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="840" height="50" as="geometry" />
         </mxCell>
-
-        <mxCell id="users2" value="&lt;b&gt;Directivo / Comprador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Personas]&lt;/font&gt;&lt;br&gt;Navegador Web" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="490" y="80" width="240" height="80" as="geometry" />
+        <mxCell id="u2" value="&lt;b&gt;Usuarios (Directivo / Comprador)&lt;/b&gt;&lt;br&gt;Navegador Web" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;strokeColor=#052e56;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="490" y="80" width="260" height="75" as="geometry" />
         </mxCell>
-
-        <!-- System Boundary -->
-        <mxCell id="bound2" value="DDR Control Tower [Límite del Sistema]" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#1168bd;strokeWidth=2;fontColor=#0f172a;fontStyle=1;fontSize=13;" vertex="1" parent="1">
-          <mxGeometry x="80" y="210" width="1080" height="440" as="geometry" />
+        <mxCell id="dc" value="Docker Compose · Red DDR" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#1168bd;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="70" y="190" width="1120" height="470" as="geometry" />
         </mxCell>
-
-        <mxCell id="spa" value="&lt;b&gt;Frontend Web (SPA)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Contenedor: React 19 · TypeScript · Vite · Plotly]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Renderiza las 4 vistas ejecutivas (Resumen, Simulador financiero, Productos clave, Ficha y Aval)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=12;" vertex="1" parent="bound2">
-          <mxGeometry x="360" y="55" width="340" height="125" as="geometry" />
+        <mxCell id="fe" value="&lt;b&gt;Contenedor: frontend&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Nginx + React 19 + TanStack + Recharts + Zod]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Vertical Slices: forecasting, inventory, replenishment, alerts. Puerto 5173 → 80." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=11;" vertex="1" parent="dc">
+          <mxGeometry x="380" y="50" width="340" height="110" as="geometry" />
         </mxCell>
-
-        <mxCell id="api" value="&lt;b&gt;API Backend&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Contenedor: Python 3.12 · FastAPI · Pydantic · Uvicorn]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Valida contratos SHA-256/Parquet, ejecuta rollback automático, sirve JSON REST y fallback demo." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=12;" vertex="1" parent="bound2">
-          <mxGeometry x="360" y="255" width="340" height="135" as="geometry" />
+        <mxCell id="api" value="&lt;b&gt;Contenedor: api (Monolito Modular)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[FastAPI + Uvicorn · Dockerfile.api]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Endpoints REST, validación Pydantic, Rollback automático y disparo de eventos. Puerto 8000." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=11;" vertex="1" parent="dc">
+          <mxGeometry x="380" y="210" width="340" height="115" as="geometry" />
         </mxCell>
-
-        <mxCell id="duck" value="&lt;b&gt;Almacén Operativo&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Base de Datos: DuckDB / PyArrow]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Consulta SQL rápida directa sobre archivos .parquet e historial de corridas." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#2b6cb0;strokeColor=#1e4e8c;fontColor=#ffffff;fontSize=11;" vertex="1" parent="bound2">
-          <mxGeometry x="45" y="250" width="235" height="145" as="geometry" />
+        <mxCell id="wrk" value="&lt;b&gt;Contenedor: worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Python Worker · Dockerfile.worker]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Misma base app/ + src/. Procesa eventos, valida .cbm, infiere a 28d e indexa resultados." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=11;" vertex="1" parent="dc">
+          <mxGeometry x="785" y="210" width="300" height="115" as="geometry" />
         </mxCell>
-
-        <mxCell id="dagc" value="&lt;b&gt;Orquestador DAG Mensual&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Contenedor Batch: Python · Prefect/Cron]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Ejecuta cada 28 días: Preprocesamiento → 33 Features → CatBoost + 22 alertas → Publicación SHA-256." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=11;" vertex="1" parent="bound2">
-          <mxGeometry x="775" y="255" width="270" height="135" as="geometry" />
+        <mxCell id="duck" value="&lt;b&gt;DuckDB Embebido&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[ddr_control.duckdb]&lt;/font&gt;&lt;br&gt;&lt;br&gt;inference_runs (idempotencia),&lt;br&gt;domain_events y SQL sobre Parquet" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#2b6cb0;strokeColor=#1e4e8c;fontColor=#ffffff;fontSize=11;" vertex="1" parent="dc">
+          <mxGeometry x="45" y="200" width="250" height="135" as="geometry" />
         </mxCell>
-
-        <mxCell id="e_spa_api" value="JSON / REST (/api/*)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=2;fontSize=11;" edge="1" parent="bound2" source="spa" target="api">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="minio" value="&lt;b&gt;Contenedor: minio&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[MinIO S3 · Puertos 9000/9001]&lt;/font&gt;&lt;br&gt;Almacena catboost_global.cbm, meta.json, Parquet y manifest.json SHA-256." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=11;" vertex="1" parent="dc">
+          <mxGeometry x="410" y="365" width="440" height="90" as="geometry" />
         </mxCell>
-
-        <mxCell id="e_api_duck" value="Consultas analíticas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=1.8;fontSize=11;" edge="1" parent="bound2" source="api" target="duck">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="e_fe_api" value="JSON / REST (/api/*)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;" edge="1" parent="dc" source="fe" target="api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_api_duck" value="Consultas SQL Parquet + jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.8;" edge="1" parent="dc" source="api" target="duck"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_wrk_duck" value="Lee/actualiza inference_runs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeWidth=1.6;" edge="1" parent="dc" source="wrk" target="duck"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="935" y="185" /><mxPoint x="170" y="185" /></Array></mxGeometry></mxCell>
+        <mxCell id="e_api_minio" value="Lee/valida" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.8;" edge="1" parent="dc" source="api" target="minio"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_wrk_minio" value="Carga .cbm y sube Parquet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.8;" edge="1" parent="dc" source="wrk" target="minio"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="src_ext" value="&lt;b&gt;Librería Científica DDR (src/)&lt;/b&gt;&lt;br&gt;features.py · modeling.py · metrics.py · freeze.py (Preservada intacta)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="780" y="720" width="410" height="70" as="geometry" />
         </mxCell>
-
-        <mxCell id="e_dag_api" value="POST /api/releases/reload" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#1e293b;strokeWidth=1.6;fontSize=10;" edge="1" parent="bound2" source="dagc" target="api">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- External Artifacts & Domain Library -->
-        <mxCell id="fs2" value="&lt;b&gt;Volumen de Artefactos DDR (Dónde se guardan las predicciones)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Sistema de Archivos: Parquet + JSON + CatBoost .cbm]&lt;/font&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;forecasts.parquet&lt;/b&gt; (predicciones 517 SKUs × 28d)&lt;br&gt;• &lt;b&gt;item_metrics.parquet&lt;/b&gt;, &lt;b&gt;curves.parquet&lt;/b&gt;, &lt;b&gt;targets.parquet&lt;/b&gt;&lt;br&gt;• &lt;b&gt;manifest.json&lt;/b&gt; (firmado con SHA-256)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=11;align=left;spacingLeft=14;" vertex="1" parent="1">
-          <mxGeometry x="250" y="720" width="480" height="140" as="geometry" />
-        </mxCell>
-
-        <mxCell id="src2" value="&lt;b&gt;Librería Científica DDR (src/)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[Paquete Python de Jose]&lt;/font&gt;&lt;br&gt;&lt;br&gt;data.py · segmentation.py · store_treatment.py&lt;br&gt;features.py · modeling.py · metrics.py · freeze.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=11;" vertex="1" parent="1">
-          <mxGeometry x="820" y="720" width="340" height="140" as="geometry" />
-        </mxCell>
-
-        <!-- External Edges -->
-        <mxCell id="e_u_spa" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="users2" target="spa">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_api_fs" value="Lee y verifica SHA-256 (Solo lectura)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0f172a;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="api" target="fs2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_duck_fs" value="Escaneo Parquet zero-copy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.6;fontSize=10;" edge="1" parent="1" source="duck" target="fs2">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="242" y="685" />
-              <mxPoint x="370" y="685" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_dag_fs" value="Escribe Parquet firmados (Paso 4)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="dagc" target="fs2">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="920" y="685" />
-              <mxPoint x="630" y="685" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <mxCell id="e_dag_src" value="Importa funciones puras" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.8;fontSize=11;" edge="1" parent="1" source="dagc" target="src2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        <mxCell id="e_u_fe" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;" edge="1" parent="1" source="u2" target="fe"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_wrk_src" value="Reutiliza lógica científica" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=1.8;" edge="1" parent="1" source="wrk" target="src_ext"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
 
-  <!-- =====================================================================
-       TAB 3: NIVEL 3A - COMPONENTES DEL BACKEND (FastAPI)
-       ===================================================================== -->
-  <diagram id="c4-level-3a-backend" name="C3a · Backend FastAPI">
-    <mxGraphModel dx="1380" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="860" math="0" shadow="0">
+  <!-- TAB 3: C3A COMPONENTES BACKEND Y WORKER -->
+  <diagram id="c4-level-3a-backend" name="C3a · Backend y Worker">
+    <mxGraphModel dx="1380" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="880" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <mxCell id="title3a" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C3a] Diagrama de Componentes · API Backend (app/)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;Rutas FastAPI, servicios de dominio, validación Pydantic y rollback automático&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="60" y="20" width="760" height="50" as="geometry" />
+        <mxCell id="t3a" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C3a] Componentes del Monolito Modular (app/) y Flujo de Eventos&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;api.py → domain/application → infrastructure (EventBus, DuckDB, MinIO, ArtifactRegistry)&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="840" height="50" as="geometry" />
         </mxCell>
-
-        <mxCell id="spa3" value="&lt;b&gt;Frontend Web (SPA)&lt;/b&gt;&lt;br&gt;[React + TypeScript]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="300" y="80" width="260" height="65" as="geometry" />
+        <mxCell id="appb" value="Monolito Modular (app/)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#2e6295;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="1120" height="620" as="geometry" />
         </mxCell>
-
-        <mxCell id="dag3" value="&lt;b&gt;Orquestador DAG (Paso 4)&lt;/b&gt;&lt;br&gt;[Publicación mensual]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="760" y="80" width="260" height="65" as="geometry" />
+        <mxCell id="api_c" value="&lt;b&gt;FastAPI Routers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/api.py]&lt;/font&gt;&lt;br&gt;/api/overview, /items, /impact&lt;br&gt;/api/releases/reload, /api/jobs/inference, /api/events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="290" y="45" width="540" height="75" as="geometry" />
         </mxCell>
-
-        <mxCell id="apibound" value="Contenedor: API Backend (app/)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#2e6295;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
-          <mxGeometry x="70" y="190" width="1060" height="470" as="geometry" />
+        <mxCell id="ops_c" value="&lt;b&gt;OperationsService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/domain/operations.py]&lt;/font&gt;&lt;br&gt;Consultas SQL Parquet vía DuckDB + fallback demo." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="50" y="175" width="290" height="90" as="geometry" />
         </mxCell>
-
-        <!-- Layer 1: Routers -->
-        <mxCell id="r_ops" value="&lt;b&gt;Endpoints Operativos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/api.py]&lt;/font&gt;&lt;br&gt;&lt;br&gt;GET /api/overview&lt;br&gt;GET /api/items y /api/items/{id}&lt;br&gt;GET /api/impact?z=" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="60" y="55" width="300" height="110" as="geometry" />
+        <mxCell id="wrk_c" value="&lt;b&gt;WorkerService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/application/worker_service.py]&lt;/font&gt;&lt;br&gt;Idempotencia, carga/validación de modelo, inferencia 28d y publicación." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="415" y="175" width="320" height="90" as="geometry" />
         </mxCell>
-
-        <mxCell id="r_gov" value="&lt;b&gt;Endpoints de Salud y Contratos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/api.py]&lt;/font&gt;&lt;br&gt;&lt;br&gt;GET /api/health&lt;br&gt;GET /api/contracts&lt;br&gt;GET /api/releases/active" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="400" y="55" width="280" height="110" as="geometry" />
+        <mxCell id="cont_c" value="&lt;b&gt;Contratos Pydantic y Eventos&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/domain/contracts.py &amp; events.py]&lt;/font&gt;&lt;br&gt;ReleaseManifest, InferenceRequested/Completed/Failed, ModelRolledBack." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="795" y="175" width="285" height="90" as="geometry" />
         </mxCell>
-
-        <mxCell id="r_rel" value="&lt;b&gt;Endpoint de Promoción / Reload&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/api.py · ReloadReleaseRequest]&lt;/font&gt;&lt;br&gt;&lt;br&gt;POST /api/releases/reload&lt;br&gt;(Devuelve 200 OK o 409 Conflict con rollback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="720" y="55" width="290" height="110" as="geometry" />
+        <mxCell id="bus_c" value="&lt;b&gt;InProcessEventBus&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/infrastructure/event_bus.py]&lt;/font&gt;&lt;br&gt;Pub/Sub de eventos de dominio y auditoría en DuckDB." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="415" y="330" width="320" height="80" as="geometry" />
         </mxCell>
-
-        <!-- Layer 2: Domain -->
-        <mxCell id="ops_svc" value="&lt;b&gt;OperationsService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/domain/operations.py]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Construye DTOs de KPIs, catálogo de 517 SKUs, series por bloque, curvas z y fallback demo etiquetado." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="60" y="215" width="360" height="105" as="geometry" />
+        <mxCell id="duck_c" value="&lt;b&gt;AnalyticsDatabase (DuckDB)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/infrastructure/analytics_db.py]&lt;/font&gt;&lt;br&gt;inference_runs, domain_events y query_parquet()." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="50" y="480" width="300" height="85" as="geometry" />
         </mxCell>
-
-        <mxCell id="pyd_mod" value="&lt;b&gt;Contratos Pydantic v2&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/domain/contracts.py]&lt;/font&gt;&lt;br&gt;&lt;br&gt;ReleaseManifest · ParquetArtifactSpec · ModelContractSpec (33 features) · WrmsseMetricsSpec (one_step &amp;lt; naive)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="580" y="215" width="430" height="105" as="geometry" />
+        <mxCell id="reg_c" value="&lt;b&gt;ArtifactRegistry (Rollback Atómico)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/infrastructure/artifacts.py]&lt;/font&gt;&lt;br&gt;Valida SHA-256, PyArrow shapes y mantiene _active_release." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="415" y="480" width="320" height="85" as="geometry" />
         </mxCell>
-
-        <!-- Layer 3: Infrastructure -->
-        <mxCell id="reg" value="&lt;b&gt;ArtifactRegistry + Puntero Atómico (_active_release)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/infrastructure/artifacts.py · Thread-safe RLock]&lt;/font&gt;&lt;br&gt;&lt;br&gt;Verifica rutas dentro del proyecto, recalcula SHA-256 físico, inspecciona shapes y columnas obligatorias con PyArrow.&lt;br&gt;Si falla una actualización, conserva en memoria la última versión sana (*Rollback automático*)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="apibound">
-          <mxGeometry x="160" y="355" width="760" height="95" as="geometry" />
+        <mxCell id="sto_c" value="&lt;b&gt;ObjectStorage (MinIO / Local)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[app/infrastructure/storage.py]&lt;/font&gt;&lt;br&gt;MinioObjectStorage (S3) y LocalObjectStorage." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="appb">
+          <mxGeometry x="795" y="480" width="285" height="85" as="geometry" />
         </mxCell>
-
-        <mxCell id="e_rops_svc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.6;" edge="1" parent="apibound" source="r_ops" target="ops_svc">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_rgov_reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.6;" edge="1" parent="apibound" source="r_gov" target="reg">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_rrel_reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.6;" edge="1" parent="apibound" source="r_rel" target="reg">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="865" y="190" />
-              <mxPoint x="520" y="190" />
-              <mxPoint x="520" y="355" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e_svc_reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=1.6;" edge="1" parent="apibound" source="ops_svc" target="reg">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_reg_pyd" value="model_validate()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b45309;strokeWidth=1.6;fontSize=10;" edge="1" parent="apibound" source="reg" target="pyd_mod">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="fs3" value="&lt;b&gt;Disco Solo Lectura:&lt;/b&gt; &lt;i&gt;manifest.json&lt;/i&gt; + &lt;i&gt;forecasts.parquet&lt;/i&gt; + &lt;i&gt;targets.parquet&lt;/i&gt; + &lt;i&gt;curves.parquet&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#334155;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="290" y="720" width="640" height="65" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_spa3_ops" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=1.8;" edge="1" parent="1" source="spa3" target="r_ops">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_spa3_gov" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=1.8;" edge="1" parent="1" source="spa3" target="r_gov">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_dag3_rel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=1.8;" edge="1" parent="1" source="dag3" target="r_rel">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e_reg_fs3" value="SHA-256 + PyArrow metadata/read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0f172a;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="reg" target="fs3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="api_c" target="ops_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="api_c" target="wrk_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="ops_c" target="duck_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="wrk_c" target="bus_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="bus_c" target="duck_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="wrk_c" target="reg_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="appb" source="wrk_c" target="sto_c"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" parent="appb" source="reg_c" target="cont_c"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
 
-  <!-- =====================================================================
-       TAB 4: NIVEL 3B - COMPONENTES DEL FRONTEND (React)
-       ===================================================================== -->
-  <diagram id="c4-level-3b-frontend" name="C3b · Frontend React">
-    <mxGraphModel dx="1380" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1260" pageHeight="820" math="0" shadow="0">
+  <!-- TAB 4: C3B COMPONENTES FRONTEND -->
+  <diagram id="c4-level-3b-frontend" name="C3b · Frontend SPA">
+    <mxGraphModel dx="1380" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <mxCell id="title3b" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C3b] Diagrama de Componentes · Frontend Web (frontend/src/)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;Vistas ejecutivas/operativas, gráficas interactivas Plotly y cliente tipado&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="60" y="20" width="760" height="50" as="geometry" />
+        <mxCell id="t3b" value="&lt;b style=&quot;font-size:16px&quot;&gt;[C3b] Componentes Frontend · Vertical Slices (frontend/src/)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#475569;font-size:12px&quot;&gt;TanStack Router (filtros en URL) + TanStack Query + TanStack Table + Recharts + Zod&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="840" height="50" as="geometry" />
         </mxCell>
-
-        <mxCell id="febound" value="Contenedor: Frontend Web SPA (React 19 + TypeScript + Vite)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#2e6295;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
-          <mxGeometry x="60" y="90" width="1140" height="520" as="geometry" />
+        <mxCell id="feb" value="Frontend Web SPA (frontend/src/)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;dashed=1;fillColor=#f8fafc;strokeColor=#2e6295;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="1120" height="520" as="geometry" />
         </mxCell>
-
-        <mxCell id="shell" value="&lt;b&gt;AppShell y Enrutador&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[src/App.tsx]&lt;/font&gt;&lt;br&gt;Barra lateral ejecutiva, indicador de contratos verificados / modo demo y navegación entre vistas." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="340" y="50" width="460" height="80" as="geometry" />
+        <mxCell id="rtr" value="&lt;b&gt;AppProviders &amp; TanStack Router&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[src/app/{router,queryClient,providers}.tsx]&lt;/font&gt;&lt;br&gt;Persistencia de GlobalFilters en URL con Zod." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85bbf0;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="330" y="45" width="460" height="75" as="geometry" />
         </mxCell>
-
-        <mxCell id="p_res" value="&lt;b&gt;ResumenEjecutivoPage&lt;/b&gt;&lt;br&gt;&lt;br&gt;Titular $3,28 M, 4 KPIs, barras por perfil (AX/AY/AZ) y bandeja de 22 alertas." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="30" y="185" width="200" height="115" as="geometry" />
+        <mxCell id="f_fc" value="&lt;b&gt;features/forecasting&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;presentation → application → domain → infrastructure&lt;/font&gt;&lt;br&gt;KPIs, serie real vs pronóstico, estrategia granularidad." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="40" y="175" width="240" height="105" as="geometry" />
         </mxCell>
-
-        <mxCell id="p_sim" value="&lt;b&gt;SimuladorFinancieroPage&lt;/b&gt;&lt;br&gt;&lt;br&gt;Slider de disponibilidad (85–99 %), curva venta perdida vs. sobrestock." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="250" y="185" width="200" height="115" as="geometry" />
+        <mxCell id="f_in" value="&lt;b&gt;features/inventory&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;presentation → application → domain → infrastructure&lt;/font&gt;&lt;br&gt;Quiebres imputados, demanda rescatada y riesgo." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="305" y="175" width="240" height="105" as="geometry" />
         </mxCell>
-
-        <mxCell id="p_prod" value="&lt;b&gt;ProductosClavePage&lt;/b&gt;&lt;br&gt;&lt;br&gt;Tabla de 517 SKUs, filtros Estables/Moderados/Variables, buscador y alertas." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="470" y="185" width="200" height="115" as="geometry" />
+        <mxCell id="f_rp" value="&lt;b&gt;features/replenishment&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;presentation → application → domain → infrastructure&lt;/font&gt;&lt;br&gt;Simulador z, curva financiera y pedidos sugeridos." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="570" y="175" width="240" height="105" as="geometry" />
         </mxCell>
-
-        <mxCell id="p_det" value="&lt;b&gt;FichaProductoPage&lt;/b&gt;&lt;br&gt;&lt;br&gt;Historia + pronóstico 28d, quiebres en círculo hueco y descarga CSV." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="690" y="185" width="200" height="115" as="geometry" />
+        <mxCell id="f_al" value="&lt;b&gt;features/alerts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;presentation → application → domain → infrastructure&lt;/font&gt;&lt;br&gt;22 SKUs atípicos, severidad y acción recomendada." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="835" y="175" width="240" height="105" as="geometry" />
         </mxCell>
-
-        <mxCell id="p_gov" value="&lt;b&gt;GobernanzaPage&lt;/b&gt;&lt;br&gt;&lt;br&gt;4 pasos de negocio, garantías al comité y ficha técnica desplegable." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#5d82a8;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="910" y="185" width="200" height="115" as="geometry" />
+        <mxCell id="sh" value="&lt;b&gt;shared/ (Agnóstico del negocio)&lt;/b&gt;&lt;br&gt;ui (KpiCard, DecisionPanel, Skeleton/Error/Empty) · charts (Recharts) · tables (TanStack Table + CSV) · filters · layouts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="40" y="360" width="600" height="95" as="geometry" />
         </mxCell>
-
-        <mxCell id="plotly_c" value="&lt;b&gt;Componentes PlotlyCharts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[react-plotly.js + plotly.js]&lt;/font&gt;&lt;br&gt;Gráficas interactivas de series de tiempo, barras por segmento y curvas financieras." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="130" y="380" width="380" height="95" as="geometry" />
+        <mxCell id="ac" value="&lt;b&gt;services/apiClient.ts (HTTP + Zod)&lt;/b&gt;&lt;br&gt;Fetch tipado con timeout y validación runtime contra /api/*." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="feb">
+          <mxGeometry x="690" y="360" width="385" height="95" as="geometry" />
         </mxCell>
-
-        <mxCell id="api_cli" value="&lt;b&gt;ApiClient + Fallback Demo&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;[src/lib/api.ts]&lt;/font&gt;&lt;br&gt;Cliente HTTP tipado hacia /api/* con degradación automática si el backend no está disponible." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#0f172a;fontSize=11;" vertex="1" parent="febound">
-          <mxGeometry x="620" y="380" width="400" height="95" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_sh_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;" edge="1" parent="febound" source="shell" target="p_res"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_sh_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;" edge="1" parent="febound" source="shell" target="p_sim"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_sh_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;" edge="1" parent="febound" source="shell" target="p_prod"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_sh_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;" edge="1" parent="febound" source="shell" target="p_det"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_sh_5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;" edge="1" parent="febound" source="shell" target="p_gov"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_prod_det" value="clic SKU" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#0284c7;fontSize=10;" edge="1" parent="febound" source="p_prod" target="p_det"><mxGeometry relative="1" as="geometry" /></mxCell>
-
-        <mxCell id="e_p1_pl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;" edge="1" parent="febound" source="p_res" target="plotly_c"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_p2_pl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;" edge="1" parent="febound" source="p_sim" target="plotly_c"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_p4_pl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748b;" edge="1" parent="febound" source="p_det" target="plotly_c"><mxGeometry relative="1" as="geometry" /></mxCell>
-
-        <mxCell id="e_p3_api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b45309;" edge="1" parent="febound" source="p_prod" target="api_cli"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_p4_api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b45309;" edge="1" parent="febound" source="p_det" target="api_cli"><mxGeometry relative="1" as="geometry" /></mxCell>
-        <mxCell id="e_p5_api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b45309;" edge="1" parent="febound" source="p_gov" target="api_cli"><mxGeometry relative="1" as="geometry" /></mxCell>
-
-        <mxCell id="api_ext" value="&lt;b&gt;API Backend (FastAPI)&lt;/b&gt;&lt;br&gt;http://127.0.0.1:8000/api/*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438dd5;strokeColor=#2e6295;fontColor=#ffffff;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="710" y="670" width="340" height="65" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e_cli_ext" value="fetch JSON / REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1e293b;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="api_cli" target="api_ext">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        <mxCell id="ef1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="rtr" target="f_fc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="rtr" target="f_in"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="rtr" target="f_rp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="rtr" target="f_al"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="f_fc" target="sh"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ef6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="feb" source="f_rp" target="ac"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,4 +1,4 @@
-"""Registro read-only, validación Pydantic/Parquet y rollback automático de artefactos DDR."""
+"""Registro read-only, validación Pydantic/Parquet/modelo y rollback automático."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 from threading import RLock
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
@@ -18,6 +18,10 @@ from app.domain.contracts import (
     ReleaseActivationResult,
     ReleaseManifest,
 )
+from app.domain.events import ModelRolledBack, ReleasePublished
+
+if TYPE_CHECKING:
+    from app.infrastructure.event_bus import InProcessEventBus
 
 
 class ContractVerificationError(RuntimeError):
@@ -25,12 +29,7 @@ class ContractVerificationError(RuntimeError):
 
 
 class ArtifactRegistry:
-    """Lee artefactos sin mutar el árbol del pipeline y protege la versión activa sana.
-
-    Si una nueva publicación (`manifest.json`) llega corrupta, con hash inválido o con
-    esquema Parquet alterado, rechaza la promoción y mantiene intacta en memoria la
-    última versión sana verificada (*Rollback automático*).
-    """
+    """Lee artefactos sin mutar el árbol del pipeline y protege la versión activa sana."""
 
     DEFAULT_RELEASE_MANIFEST = "data/releases/current/manifest.json"
 
@@ -42,8 +41,9 @@ class ArtifactRegistry:
         "model_meta": "models/nb04_catboost/meta.json",
     }
 
-    def __init__(self, project_root: Path | str):
+    def __init__(self, project_root: Path | str, event_bus: InProcessEventBus | None = None):
         self.project_root = Path(project_root).resolve()
+        self._event_bus = event_bus
         self._lock = RLock()
         self._active_release: ReleaseManifest | None = None
         self._active_manifest_path: str | None = None
@@ -79,9 +79,46 @@ class ArtifactRegistry:
                 digest.update(chunk)
         return digest.hexdigest()
 
-    def _verify_parquet_artifact(self, name: str, spec_path: str, expected_sha: str,
-                                 expected_shape: tuple[int, int],
-                                 required_columns: tuple[str, ...]) -> None:
+    def verify_model_contract(
+        self,
+        meta_rel_path: str = "models/nb04_catboost/meta.json",
+        model_rel_path: str | None = None,
+        expected_model_sha256: str | None = None,
+    ) -> dict[str, Any]:
+        """Valida la ficha del modelo serializado (33 features, 3 categóricas) y su SHA-256."""
+        meta_file = self.resolve(meta_rel_path)
+        if not meta_file.exists():
+            raise ContractVerificationError(f"Metadatos del modelo ausentes: {meta_rel_path}")
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        features = meta.get("features", [])
+        cat_features = tuple(meta.get("cat_features", []))
+        if len(features) != 33:
+            raise ContractVerificationError(
+                f"Contrato de modelo alterado: se esperaban 33 features, encontradas {len(features)}"
+            )
+        if cat_features != ("item_id", "cell", "period"):
+            raise ContractVerificationError(
+                f"Categóricas de modelo alteradas: {cat_features}"
+            )
+        if model_rel_path and expected_model_sha256:
+            model_file = self.resolve(model_rel_path)
+            if not model_file.exists():
+                raise ContractVerificationError(f"Modelo serializado ausente: {model_rel_path}")
+            actual_sha = self.sha256(model_rel_path)
+            if actual_sha != expected_model_sha256:
+                raise ContractVerificationError(
+                    f"SHA-256 inválido en modelo {model_rel_path}"
+                )
+        return meta
+
+    def _verify_parquet_artifact(
+        self,
+        name: str,
+        spec_path: str,
+        expected_sha: str,
+        expected_shape: tuple[int, int],
+        required_columns: tuple[str, ...],
+    ) -> None:
         file_path = self.resolve(spec_path)
         if not file_path.exists():
             raise ContractVerificationError(f"[{name}] archivo Parquet ausente: {spec_path}")
@@ -171,6 +208,14 @@ class ArtifactRegistry:
                     reason=reason,
                     candidate_release_id=candidate_id,
                 )
+                if self._event_bus is not None:
+                    self._event_bus.publish(
+                        ModelRolledBack(
+                            candidate_release_id=candidate_id,
+                            active_release_id=previous.release_id if previous else None,
+                            reason=reason,
+                        )
+                    )
                 return ReleaseActivationResult(
                     promoted=False,
                     rolled_back=previous is not None,
@@ -180,6 +225,14 @@ class ArtifactRegistry:
 
             self._active_release = verified
             self._active_manifest_path = manifest_rel_path
+            if self._event_bus is not None:
+                self._event_bus.publish(
+                    ReleasePublished(
+                        release_id=verified.release_id,
+                        manifest_path=manifest_rel_path,
+                        closing_block=verified.closing_block,
+                    )
+                )
             return ReleaseActivationResult(
                 promoted=True,
                 rolled_back=False,
@@ -233,7 +286,7 @@ class ArtifactRegistry:
                 import pyarrow.parquet as pq
 
                 actual_shape = [pq.read_metadata(table_path).num_rows, pq.read_schema(table_path).names.__len__()]
-            except Exception as exc:  # pragma: no cover - depende de pyarrow instalado
+            except Exception as exc:
                 return ArtifactCheck(name, "invalid", path, f"no se pudo leer {table_name}: {exc}", declared_shape)
             if actual_shape != declared_shape:
                 return ArtifactCheck(name, "invalid", path, f"shape incompatible en {table_name}", declared_shape, actual_shape)
@@ -262,7 +315,7 @@ class ArtifactRegistry:
             self._targets_check(),
             self._manifest_check("nb03b", self.EXPECTED["nb03b_manifest"]),
             self._manifest_check("nb05", self.EXPECTED["nb05_manifest"]),
-            self._manifest_check("nb06", self.EXPECTED["nb06_manifest"]),
+            self._manifest_check("nb06", self.EXPECTED["nb06_impact/manifest.json"] if False else self.EXPECTED["nb06_manifest"]),
         ]
         meta = None
         meta_path = self.resolve(self.EXPECTED["model_meta"])

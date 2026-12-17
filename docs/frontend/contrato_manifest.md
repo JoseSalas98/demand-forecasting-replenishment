@@ -1,7 +1,7 @@
 # Contrato de Publicación `manifest.json` y Rollback Automático · DDR
 
-> **Ubicación canónica de publicación (Paso 4 del DAG):** `data/releases/current/manifest.json`  
-> **Implementación Pydantic y Rollback:** [app/domain/contracts.py](../../app/domain/contracts.py) y [app/infrastructure/artifacts.py](../../app/infrastructure/artifacts.py)
+> **Ubicación canónica de publicación:** `data/releases/<release_id>/manifest.json` (y `data/releases/current/manifest.json`), respaldado en `ObjectStorage` (MinIO S3 / almacenamiento local).  
+> **Implementación Pydantic, DuckDB y Rollback:** [app/domain/contracts.py](../../app/domain/contracts.py), [app/domain/events.py](../../app/domain/events.py) y [app/infrastructure/artifacts.py](../../app/infrastructure/artifacts.py)
 
 ---
 

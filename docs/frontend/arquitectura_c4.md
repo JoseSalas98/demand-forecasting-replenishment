@@ -1,150 +1,105 @@
-# Arquitectura C4 · DDR Control Tower
+# Arquitectura C4 · DDR Control Tower (Sincronizada con el Código Real)
 
 > **Modelo:** C4 de Simon Brown (Contexto → Contenedores → Componentes → Mapa de código).  
-> **Archivo editable en Draw.io (4 pestañas):** [arquitectura_c4.drawio](arquitectura_c4.drawio)  
-> **Principio rector:** La plataforma web consume los artefactos del pipeline analítico DDR (`data/` y `models/`) en modo **estrictamente de solo lectura**, sin duplicar ni reescribir la lógica científica de `src/`.
+> **Diagrama editable en Draw.io (4 pestañas):** [arquitectura_c4.drawio](arquitectura_c4.drawio)  
+> **Trazabilidad OpenSpec:** [openspec/changes/ddr-backend-event-architecture/](../../openspec/changes/ddr-backend-event-architecture/proposal.md)
 
 ---
 
-## Nivel 1 · Contexto del sistema (System Context)
+## 1. Estado del Sistema (Transparencia Documental)
 
-Muestra quién utiliza **DDR Control Tower** y con qué sistemas externos se integra.
+| Categoría | Qué existe realmente en el repositorio |
+|---|---|
+| **Estado actual implementado** | • **Ciencia de datos (`src/`, `notebooks/01–06`):** pipeline completo de José Salas (validación, segmentación ABC×XYZ, tratamiento de quiebres, 33 *features*, CatBoost global `meta.json`, evaluación `nb05_test` e impacto `nb06_impact`).<br>• **Backend monolito modular (`app/`):** FastAPI (`app/api.py`), eventos de dominio (`app/domain/events.py`), contratos Pydantic v2 (`app/domain/contracts.py`), DuckDB embebido (`app/infrastructure/analytics_db.py`), adaptador MinIO S3 y local (`app/infrastructure/storage.py`), bus de eventos (`app/infrastructure/event_bus.py`), registro con rollback (`app/infrastructure/artifacts.py`), Worker en segundo plano (`app/application/worker_service.py`, `app/worker/main.py`) y 15 pruebas `pytest` en verde.<br>• **Frontend SPA (`frontend/src/`):** React 19 + TypeScript + Vertical Slices (`forecasting`, `inventory`, `replenishment`, `alerts`), TanStack Router/Query/Table, Recharts, Zod y 4 pruebas Vitest en verde.<br>• **Contenerización:** `Dockerfile.api`, `Dockerfile.worker`, `frontend/Dockerfile` y `docker-compose.yml` (`minio`, `api`, `worker`, `frontend`). |
+| **Funcionalidades pendientes** | • Autenticación OAuth2/JWT y RBAC en endpoints administrativos.<br>• Extensión científica a nivel por tienda (`30.490` series) y segmentos B/C (hoja de ruta de `src/`).<br>• Broker distribuido externo (Redis/RabbitMQ) y PostgreSQL operativo si crece la concurrencia. |
+| **Supuestos técnicos** | • Volumen operativo en ciclos batch de 28 días sobre ~517 SKUs clase A.<br>• `src/` es la única fuente de verdad científica y no se reescribe dentro de `app/`. |
+| **Riesgos y limitaciones** | • DuckDB embebido soporta un escritor a la vez (el Worker escribe `inference_runs`; la API consulta en lectura o vía cola secuencial).<br>• `data/` y `models/**/*.cbm` están fuera de Git; en ausencia de archivos reales la API responde `source: "demo"` explícito. |
+| **Decisiones reversibles vs. irreversibles** | • **Reversibles:** cambiar `InProcessEventBus` por Redis/RabbitMQ; cambiar DuckDB operativo por PostgreSQL; cambiar MinIO por AWS S3.<br>• **Irreversibles (alto costo):** alterar contratos `manifest.json` o duplicar las 33 *features* fuera de `src/`. |
+
+---
+
+## 2. Nivel 1 · Contexto del Sistema (C1)
 
 ```mermaid
 flowchart TD
-    DIR["Directivo / Comité\n(Operaciones y Finanzas)"]
-    COMP["Comprador / Planificador\n(Abastecimiento)"]
-    DS["Científico de Datos (Jose)\n(Pipeline DDR · Notebooks 01-06)"]
+    DIR["Directivo / Comité\n[Operaciones y Finanzas]"]
+    COMP["Comprador / Planificador\n[Abastecimiento]"]
+    DS["Científico de Datos (José Salas)\n[Pipeline DDR · src/ y notebooks/]"]
 
-    SYS["DDR Control Tower\n[Sistema de Software]\nVisualización ejecutiva, simulador financiero,\nalertas de revisión y operación del pronóstico"]
+    SYS["DDR Control Tower\n[Plataforma Dockerizada]\nSPA React + Monolito Modular FastAPI +\nWorker + DuckDB + MinIO"]
 
-    ART["Artefactos DDR (Solo lectura)\n[Almacenamiento de Archivos]\ndata/ (Parquet + manifest.json)\nmodels/nb04_catboost/ (.cbm + meta.json)"]
-    ERP["ERP / Sistema de Compras\n[Sistema Externo · Fase 2]\nStock inicial, tiempos de entrega\ny órdenes sugeridas"]
+    MINIO["MinIO (S3) / Disco Local\n[Almacenamiento de Objetos]\nmodels/nb04_catboost/ (.cbm + meta.json),\nParquet y manifest.json SHA-256"]
 
-    DIR -->|"Consulta ahorro, KPIs y\nsimula nivel de servicio"| SYS
-    COMP -->|"Audita 517 productos,\nrevisa 22 alertas y exporta CSV"| SYS
-    DS -->|"Publica artefactos congelados\ny modelo entrenado"| ART
-    SYS -->|"Lee y valida contratos\n(SHA-256 y shapes)"| ART
-    SYS -.->|"Envía pedidos sugeridos y lee\ninventario real (Fase 2)"| ERP
+    DIR -->|"Simula servicio, ahorro y confianza [HTTPS]"| SYS
+    COMP -->|"Audita 517 SKUs, 22 alertas y dispara jobs [HTTPS]"| SYS
+    DS -->|"Publica modelo serializado y artefactos"| MINIO
+    SYS <-->|"Lee/valida artefactos y guarda releases firmados"| MINIO
 ```
 
 ---
 
-## Nivel 2 · Contenedores (Containers)
+## 3. Nivel 2 · Contenedores Docker (C2)
 
-Descompone **DDR Control Tower** en sus bloques ejecutables y almacenes de datos.
+Definidos en [docker-compose.yml](../../docker-compose.yml):
 
 ```mermaid
 flowchart LR
-    USER["Usuarios\n(Directivo / Comprador)"]
+    USER["Usuarios\n(Navegador Web)"]
 
-    subgraph DDR_APP["DDR Control Tower"]
-        SPA["Frontend Web (SPA)\n[React 19 · TypeScript · Vite · Plotly]\n4 vistas ejecutivas + ficha de producto"]
-        API["API Backend\n[Python · FastAPI]\nEndpoints REST de solo lectura,\nvalidación de contratos y fallback demo"]
-        DB["Almacén Operativo\n[DuckDB]\nConsultas SQL rápidas sobre Parquet\ne historial de simulaciones"]
-        BATCH["Motor Batch / Simulador\n[Python · CLI / Cron · Fase 2]\nEjecuta inferencia mensual y monitoreo\nimportando src/ de Jose"]
+    subgraph DC["Docker Compose (Red DDR)"]
+        FE["frontend\n[Nginx + React 19 SPA]\nPuerto 5173 -> 80"]
+        API["api\n[FastAPI + Uvicorn · app/main.py]\nPuerto 8000"]
+        WRK["worker\n[Worker en 2do plano · app/worker/main.py]\nMisma imagen base que api"]
+        MINIO["minio\n[S3 Object Storage]\nPuertos 9000 / 9001"]
+        DUCK[("DuckDB Embebido\n[data/analytics/ddr_control.duckdb]\ninference_runs + domain_events + SQL Parquet")]
     end
 
-    FS["Volumen Artefactos DDR\n[Solo lectura]\nParquet nb03b/nb05/nb06,\ntargets.parquet y catboost_global.cbm"]
-    SRC["Librería de Dominio\n[src/ de Jose]\nfeatures.py, modeling.py, metrics.py"]
+    SRC["Librería Científica DDR\n[src/ de José Salas]"]
 
-    USER -->|"HTTPS / Navegador"| SPA
-    SPA -->|"JSON / REST (/api/*)"| API
-    API -->|"Consultas analíticas"| DB
-    API -->|"Lee manifiestos y tablas"| FS
-    DB -->|"Escaneo directo de Parquet"| FS
-    BATCH -->|"Importa lógica oficial"| SRC
-    BATCH -->|"Lee modelo .cbm + meta.json"| FS
-    BATCH -->|"Escribe predicciones y alertas"| DB
+    USER -->|"HTTPS"| FE
+    FE -->|"JSON / REST + Zod (/api/*)"| API
+    API -->|"Lee Parquet y corridas"| DUCK
+    API -->|"Valida SHA-256 / Rollback"| MINIO
+    WRK -->|"Consume jobs / eventos"| DUCK
+    WRK -->|"Carga .cbm/.json y sube Parquet"| MINIO
+    WRK -->|"Preserva contratos y lógica"| SRC
 ```
 
-| Contenedor | Tecnología | Responsabilidad | Fase |
+---
+
+## 4. Nivel 3 · Componentes y Límites de Responsabilidad
+
+### 4.1 Monolito Modular Backend (`app/`)
+
+| Capa / Módulo | Archivo(s) | Responsabilidad | Límite estricto |
 |---|---|---|---|
-| **Frontend Web (SPA)** | React 19, TypeScript, Vite, `react-plotly.js` | Interfaz ejecutiva y operativa (Resumen, Simulador, Productos, Ficha y Aval) | Fase 1 |
-| **API Backend** | Python 3.12, FastAPI, Pydantic | Valida integridad de artefactos y expone JSON limpio al frontend | Fase 1 |
-| **Almacén Operativo** | DuckDB | Lee Parquet nativamente sin ETL pesado; guarda historial de ejecuciones | Fase 1–2 |
-| **Motor Batch / Simulador** | Python + `src/` | Corre inferencia cada bloque de 28 días y calcula error móvil / drift (PSI) | Fase 2–3 |
+| **Presentación HTTP** | `app/api.py`, `app/main.py` | Endpoints REST, validación de entrada Pydantic, dispatch de eventos | No ejecuta inferencia pesada ni lee S3 directo |
+| **Aplicación / Worker** | `app/application/worker_service.py`, `app/worker/main.py` | Orquesta `InferenceRequested`, verifica idempotencia, carga/valida modelo, genera Parquet/manifest | No conoce detalles HTTP |
+| **Dominio** | `app/domain/contracts.py`, `events.py`, `operations.py` | Contratos `ReleaseManifest`, eventos inmutables y consultas operativas DuckDB/demo | Sin dependencias de S3 o red |
+| **Infraestructura** | `app/infrastructure/{analytics_db,storage,event_bus,artifacts}.py` | DuckDB, MinIO/Local (`ObjectStorage`), `InProcessEventBus` y rollback atómico | No contiene reglas de negocio |
+
+### 4.2 Flujos clave implementados
+
+1. **Flujo de eventos:** `POST /api/jobs/inference` registra la corrida en DuckDB (`idempotency_key` única) y publica `InferenceRequested` en `InProcessEventBus` → `WorkerService` procesa el evento → emite `InferenceCompleted` + `ReleasePublished` (o `InferenceFailed` / `ModelRolledBack`).
+2. **Carga y validación del modelo serializado:** `ArtifactRegistry.verify_model_contract` + `WorkerService._load_and_verify_model` validan `meta.json` (`33` features, categóricas `("item_id", "cell", "period")`) y el checksum `SHA-256` de `catboost_global.cbm` desde `ObjectStorage` antes de inferir.
+3. **Inferencia y resultados:** Genera predicciones de unidades (`units_hat = ratio_hat * units_prev`), métricas por SKU y curvas de impacto en `.parquet`, firma `manifest.json` con `SHA-256` y promueve el release mediante `ArtifactRegistry.activate_release` (con rollback automático si falla).
+
+### 4.3 Frontend SPA (`frontend/src/`)
+Vertical Slices (`forecasting`, `inventory`, `replenishment`, `alerts`) con capas `presentation → application → domain` e `infrastructure` (HTTP + Zod), compartiendo `shared/` (TanStack Table, Recharts, GlobalFilterBar en URL vía TanStack Router).
 
 ---
 
-## Nivel 3 · Componentes (Components)
+## 5. Decisiones de Arquitectura (ADRs)
 
-### 3A · Componentes del Backend (`FastAPI`)
+Las 10 decisiones completas viven en [openspec/changes/ddr-backend-event-architecture/design.md](../../openspec/changes/ddr-backend-event-architecture/design.md#L33-L82):
 
-```mermaid
-flowchart TD
-    SPA["Frontend SPA"]
-
-    subgraph API_CONTAINER["API Backend (FastAPI)"]
-        R_OV["Router Overview\nGET /api/overview"]
-        R_IT["Router Productos\nGET /api/items y /api/items/{id}"]
-        R_IM["Router Impacto\nGET /api/impact"]
-        R_LN["Router Linaje\nGET /api/lineage"]
-
-        SVC_OV["OverviewService\nKPIs ejecutivos, embudo y alertas"]
-        SVC_IT["ItemsService\nFiltros, orden, serie histórica y CSV"]
-        SVC_IM["ImpactService\nCurvas z, interpolación de servicio y ahorro"]
-        SVC_LN["LineageService\nEstado de 6 etapas y metadatos del modelo"]
-
-        VAL["ContractValidator\nVerifica SHA-256 de targets.parquet,\nshapes de manifest.json y meta.json"]
-        REPO["ArtifactRepository\nDuckDB / PyArrow sobre Parquet\ncon fallback a snapshot demo"]
-    end
-
-    FS["Artefactos DDR (Parquet / JSON)"]
-
-    SPA --> R_OV & R_IT & R_IM & R_LN
-    R_OV --> SVC_OV
-    R_IT --> SVC_IT
-    R_IM --> SVC_IM
-    R_LN --> SVC_LN
-
-    SVC_OV & SVC_IT & SVC_IM & SVC_LN --> REPO
-    SVC_LN --> VAL
-    VAL --> REPO
-    REPO --> FS
-```
-
-### 3B · Componentes del Frontend (`frontend/src/`)
-
-```mermaid
-flowchart TD
-    SHELL["AppShell y Router\nBarra lateral, cabecera, estado\nde contratos y navegación"]
-
-    P1["ResumenEjecutivoPage\nRecomendación, 4 KPIs, barras\npor perfil y bandeja de alertas"]
-    P2["SimuladorFinancieroPage\nSlider de disponibilidad, curva\nventa perdida vs. exceso"]
-    P3["ProductosClavePage\nFiltros AX/AY/AZ, buscador,\nordenamiento y tabla de 517 SKUs"]
-    P4["FichaProductoPage\nSerie histórica + test, quiebres\nimputados y descarga CSV"]
-    P5["GobernanzaPage\n4 pasos de negocio, controles\ny ficha técnica desplegable"]
-
-    CHARTS["PlotlyCharts\nComponentes reutilizables de\nbarras, líneas y curvas (Plotly)"]
-    CLIENT["ApiClient (src/lib/api.ts)\nFetch tipado + fallback demo\nsi el backend no responde"]
-
-    SHELL --> P1 & P2 & P3 & P4 & P5
-    P3 -->|"Clic en producto"| P4
-    P1 & P2 & P4 --> CHARTS
-    P1 & P2 & P3 & P4 & P5 --> CLIENT
-```
-
----
-
-## Nivel 4 · Mapa de código y contratos
-
-En C4, el Nivel 4 solo se detalla para las piezas críticas; aquí queda mapeado directamente a la estructura del repositorio:
-
-| Componente | Ubicación en el repositorio | Artefacto / Contrato principal |
-|---|---|---|
-| **AppShell y Router** | `frontend/src/App.tsx` | Rutas `/`, `/impacto`, `/productos`, `/productos/:id`, `/respaldo` |
-| **Vistas React** | `frontend/src/pages/*.tsx` | Consumen tipos de `frontend/src/lib/api.ts` |
-| **Gráficas interactivas** | `frontend/src/components/charts/*.tsx` | `react-plotly.js` + `plotly.js` |
-| **Cliente HTTP + Fallback** | `frontend/src/lib/api.ts` | `Overview`, `Item`, `ItemDetail`, `ImpactResponse`, `LineageResponse` |
-| **API + Validación** | `backend/app/{routers,services,repository}.py` | Valida `data/processed/manifest.json` y `models/nb04_catboost/meta.json` |
-| **Lógica analítica oficial** | `src/{data,features,modeling,metrics,freeze}.py` | Importada como dependencia de solo lectura (sin duplicar código) |
-
----
-
-## Decisiones clave de arquitectura (resumen)
-
-1. **Lectura inmutable de artefactos:** La app nunca escribe en `data/` ni en `models/`, respetando los candados y hashes SHA-256 del pipeline DDR.
-2. **Inferencia *batch*, no *online*:** El pronóstico opera en ciclos de 28 días para 517 productos; la API solo sirve resultados precalculados o generados por el proceso mensual, evitando latencia y complejidad innecesaria.
-3. **Degradación elegante (*Modo demo*):** Si un entorno de desarrollo o presentación no tiene montada la carpeta `data/` (ignorada por Git), `ApiClient` y `ArtifactRepository` sirven un snapshot verificado con las cifras oficiales del estudio para que la UI nunca se rompa.
-4. **Separación de audiencias en UI:** Las vistas principales hablan en lenguaje de negocio (dólares, disponibilidad, alertas), mientras que las métricas técnicas (`WRMSSE`, `SHA-256`, `meta.json`) viven en la sección desplegable de gobernanza.
+1. **Monolito modular (`app/`):** Evita latencia de red y complejidad distribuida para 517 SKUs en ciclos de 28 días.
+2. **Arquitectura orientada a eventos (`InProcessEventBus`):** Desacopla peticiones HTTP de trabajos largos y deja bitácora auditable en DuckDB.
+3. **MinIO (`ObjectStorage`):** Almacena `.cbm`, `meta.json`, `.parquet` y `manifest.json` fuera de contenedores efímeros, compatible con S3.
+4. **DuckDB embebido (`AnalyticsDatabase`):** Lee Parquet columnar en milisegundos sin servidor Postgres adicional y persiste `inference_runs` y `domain_events`.
+5. **Worker basado en la misma aplicación:** Misma imagen Python (`app/` + `src/`) garantizando paridad exacta entre entrenamiento, inferencia y validación.
+6. **Sin microservicios ni broker distribuido en esta fase:** Evita sobreingeniería; los puertos `EventBus` y `ObjectStorage` permiten migrar a Redis/Kafka/S3 si escala.
+7. **Preservación de `src/` de José Salas:** Prohibido reimplementar las 33 *features* o métricas en `app/`; el contrato `meta.json` es la frontera obligatoria.
+8. **Validación y Rollback:** 3 capas (Pydantic v2 + SHA-256 + PyArrow) sobre puntero atómico `_active_release`; ante falla retorna `409 Conflict` y mantiene viva la versión sana.
+9. **Idempotencia:** Llave `idempotency_key` única en DuckDB (`inference_runs`) evita ejecuciones y escrituras duplicadas (`deduplicated: true`).
+10. **Evolución por volumen/concurrencia:** Si crecen escrituras concurrentes → Postgres para estado operativo + Redis Streams/Celery para el bus + escalado horizontal de `worker`.

@@ -4,3 +4,8 @@ ruff
 -e .
 fastapi
 uvicorn
+pydantic
+pyarrow
+pandas
+duckdb
+minio
