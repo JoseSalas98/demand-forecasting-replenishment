@@ -1,0 +1,150 @@
+import type { GlobalFilters } from "../../../shared/types/analytics";
+import { formatCurrencyUsd } from "../../../shared/utils/formatters";
+import {
+  classifyAlertSeverity,
+  filterAlerts,
+  type AlertsDashboardData,
+  type OperationalAlert,
+} from "../domain/alertModels";
+
+const CANONICAL_ALERTS: OperationalAlert[] = [
+  {
+    id: "ALT-001",
+    itemId: "FOODS_3_069",
+    category: "FOODS",
+    region: "CA",
+    segment: "AZ",
+    type: "outlier",
+    severity: classifyAlertSeverity(41.1, 1.2),
+    wapePct: 41.1,
+    rmsse: 1.2,
+    impactUsd: 48_200,
+    summary: "Desviación extrema en test respecto al segmento AZ (regla Tukey).",
+    recommendedAction: "Validar cambio de precio o promoción antes de aprobar pedido.",
+  },
+  {
+    id: "ALT-002",
+    itemId: "HOUSEHOLD_1_441",
+    category: "HOUSEHOLD",
+    region: "WI",
+    segment: "AY",
+    type: "drift",
+    severity: classifyAlertSeverity(21.7, 2.22),
+    wapePct: 21.7,
+    rmsse: 2.22,
+    impactUsd: 39_500,
+    summary: "Error atípico frente a su segmento y frente a su propia ventana de validación (5,2x).",
+    recommendedAction: "Ajustar orden manualmente y revisar cambio estructural de demanda.",
+  },
+  {
+    id: "ALT-003",
+    itemId: "HOUSEHOLD_1_029",
+    category: "HOUSEHOLD",
+    region: "TX",
+    segment: "AZ",
+    type: "outlier",
+    severity: classifyAlertSeverity(20.4, 1.85),
+    wapePct: 20.4,
+    rmsse: 1.85,
+    impactUsd: 29_100,
+    summary: "RMSSE 1,85 supera el umbral de su segmento AZ.",
+    recommendedAction: "Aplicar revisión quincenal y verificar stock en tiendas TX.",
+  },
+  {
+    id: "ALT-004",
+    itemId: "HOUSEHOLD_1_005",
+    category: "HOUSEHOLD",
+    region: "CA",
+    segment: "AY",
+    type: "overstock",
+    severity: classifyAlertSeverity(21.5, 1.47),
+    wapePct: 21.5,
+    rmsse: 1.47,
+    impactUsd: 21_400,
+    summary: "Sobrestock recurrente tras desaceleración de demanda en bloques 58–65.",
+    recommendedAction: "Reducir factor z a 0,50 en el siguiente ciclo.",
+  },
+  {
+    id: "ALT-005",
+    itemId: "HOUSEHOLD_1_357",
+    category: "HOUSEHOLD",
+    region: "WI",
+    segment: "AZ",
+    type: "stockout",
+    severity: classifyAlertSeverity(19.4, 1.39),
+    wapePct: 19.4,
+    rmsse: 1.39,
+    impactUsd: 18_700,
+    summary: "Quiebres reiterados en 4 ciclos consecutivos distorsionaron la serie observada.",
+    recommendedAction: "Confirmar cumplimiento de entrega del proveedor en WI.",
+  },
+  {
+    id: "ALT-006",
+    itemId: "FOODS_3_655",
+    category: "FOODS",
+    region: "TX",
+    segment: "AZ",
+    type: "stockout",
+    severity: "info",
+    wapePct: 11.0,
+    rmsse: 0.64,
+    impactUsd: 14_200,
+    summary: "Caso guía: quiebre prolongado en 7 tiendas recuperado exitosamente por imputación.",
+    recommendedAction: "Mantener monitoreo automático mensual.",
+  },
+];
+
+export const alertsRepository = {
+  async fetchAlerts(filters: GlobalFilters): Promise<AlertsDashboardData> {
+    const alerts = filterAlerts(CANONICAL_ALERTS, filters);
+    const critical = alerts.filter((a) => a.severity === "critical").length;
+    const warning = alerts.filter((a) => a.severity === "warning").length;
+    const exposureUsd = alerts.reduce((acc, a) => acc + a.impactUsd, 0);
+
+    return {
+      alerts,
+      kpis: [
+        {
+          id: "total-review",
+          label: "Bandeja total DDR",
+          value: "22",
+          unit: "SKUs marcados",
+          deltaLabel: `${alerts.length} alertas visibles en la selección actual`,
+          trend: "negative",
+          referenceLabel: "4,2 % de los 517 SKUs modelados",
+          actionHint: "Revisar primero los casos críticos antes del corte de compras.",
+        },
+        {
+          id: "critical-alerts",
+          label: "Alertas críticas",
+          value: String(critical),
+          unit: "alta prioridad",
+          deltaLabel: "WAPE ≥ 22 % o RMSSE ≥ 1,80",
+          trend: critical > 0 ? "negative" : "positive",
+          referenceLabel: "Meta operativa: 0 sin gestionar",
+          actionHint: "Requieren validación manual del comprador.",
+        },
+        {
+          id: "warning-alerts",
+          label: "Alertas preventivas",
+          value: String(warning),
+          unit: "prioridad media",
+          deltaLabel: "Desviaciones moderadas o riesgo de quiebre",
+          trend: "neutral",
+          referenceLabel: "Monitoreo mensual",
+          actionHint: "Verificar promociones y precios vigentes.",
+        },
+        {
+          id: "impact-exposure",
+          label: "Impacto económico expuesto",
+          value: formatCurrencyUsd(exposureUsd, true),
+          unit: "US$ en riesgo",
+          deltaLabel: "Suma estimada de sobrestock/quiebre de las alertas filtradas",
+          trend: "neutral",
+          referenceLabel: "Priorización por valor en riesgo",
+          actionHint: "Ordenar tabla por Impacto US$ descendente.",
+        },
+      ],
+    };
+  },
+};

@@ -1,2 +1,4 @@
 allowBuilds:
   es5-ext: false
+  esbuild: true
+  "@tailwindcss/oxide": true
