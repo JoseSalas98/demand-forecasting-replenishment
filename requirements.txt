@@ -2,3 +2,10 @@ pip
 python-dotenv
 ruff
 -e .
+fastapi
+uvicorn
+pydantic
+pyarrow
+pandas
+duckdb
+minio

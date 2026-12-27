@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-[#09111f] text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100;
+    background-image: radial-gradient(circle at 80% 0%, rgba(21, 45, 76, 0.7), transparent 40%);
+  }
+}
